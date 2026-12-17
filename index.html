@@ -41,6 +41,9 @@
 #aiList p{font-size:13px;margin:6px 0 12px}.aiBottom{margin-top:auto;border-top:1px solid #dbe4ec;padding-top:12px}.aiBottom small{flex:1}
 @media(max-width:740px){.aiLayout{grid-template-columns:1fr}.aiLayout aside{display:none}.aiLayout.hasResult aside{display:flex;order:2}.aiLayout.hasResult #aiHive{width:170px}.aiHeader h2{font-size:16px}.aiHeader{padding:8px;gap:6px}.aiHeader span{font-size:10px}.aiForm{padding:10px}.aiField button{padding:0 9px}.noFlags{display:grid;grid-template-columns:1fr 1fr}.aiOpts select{max-width:60%}#aiList{max-height:170px}.aiBottom{margin-top:8px}.aiBottom small{font-size:10px}}
 
+
+#moveTabs{display:flex;gap:6px;margin-bottom:12px}#moveTabs button{flex:1;padding:9px 5px}#moveTabs .primary:hover,#moveRun:hover{background:#1360a4;color:white}#moveControls{display:none}.isMoving>#moveControls{display:block}.isMoving>:not(#moveControls){display:none!important}#moveControls label{display:flex;gap:7px;align-items:center;margin-top:12px}#moveControls input{width:16px;height:16px;flex:none;margin:0;accent-color:#1979cf}#advisor:has(.isMoving) #aiList{max-height:335px}#aiList .moveActions button{width:auto;border:1px solid #aac2d9;border-radius:6px;padding:5px 16px}.swapSteps{padding:10px;border-radius:8px;background:#eef6ff;margin:8px 0}.swapSteps summary{font-weight:600;cursor:pointer}#aiList .loss{color:#982813;font-weight:600}.moveActions{margin:4px 0}#aiList .buffRow{gap:4px}#aiList .buffRow b{font-size:14px}
+@media(max-width:740px){#moveTabs button,#moveRun,#moveGoal{font-size:12px}#moveGoal{min-width:120px}#advisor:has(.isMoving) #aiList{max-height:225px}}
 .sections button.primary:hover,.guideIntro button.primary:hover{background:#1161a4;color:white}#bananaBtn{background:#ffdf86;border:1px solid #dfa129;color:#643700;font-weight:700}#dialog:has(#bananaGuide){width:min(780px,95vw);max-height:91dvh}#bananaGuide a{color:#165caf;font-weight:600;white-space:nowrap}#bananaGuide .sections{gap:6px}#bananaGuide .sections button{font-size:12px;padding:8px}.guideIntro{background:#fff6dd;border-radius:10px;padding:14px;margin:12px 0}.guideIntro p{margin:8px 0}.tip{display:grid;grid-template-columns:110px 1fr;border-top:1px solid #dadfe6;padding:12px 0;align-items:center;gap:14px}.tip button{padding:6px}.tip strong{display:block;color:#175d48;font-size:12px;white-space:pre-line}.tip .row a{margin-left:auto}.tip p{margin:5px 0;font-size:13px}.tip small{display:block}.summary{padding:12px;background:white;border-radius:9px;margin:0 0 14px;border:1px solid #c5d2df}.summary h3{margin:4px 0 8px}.buffRow{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:13px;font-weight:600;padding:9px 0;border-bottom:1px solid #e6eaef}.buffRow small{display:block;font-weight:400;font-size:12px}.buffRow b{font-size:16px;color:#0b7959}.buffRow .minus{color:#be3333}.conditions{margin:10px 0;padding:10px 12px;border-radius:8px;background:#eef6ff}.conditions>small{display:block}.buffRow input[type=number]{width:68px;padding:6px}.buffRow input[type=checkbox]{width:20px;height:20px;accent-color:#1476cb}#sumBuffs{margin-bottom:12px}#bananaGuide .tip:first-of-type{margin-top:8px}
 @media(max-width:600px){.tip{grid-template-columns:74px minmax(0,1fr);gap:8px}.tip button{padding:2px}.tip .row a{margin-left:0}.tip .row{gap:4px}.tip small,.tip p,.tip strong{font-size:11px}.tip .pattern{height:60px}.guideIntro h2{font-size:18px}#bananaGuide .sections button{font-size:11px;padding:6px}.buffRow small{overflow-wrap:anywhere}}
 
@@ -63,7 +66,11 @@
  <div class="aiLayout">
   <aside><div id="aiHive"></div><div id="aiCount"></div></aside>
   <div class="aiForm">
-   <form id="askAI">
+   <div id="moveTabs"><button type="button">Собрать по запросу</button><button type="button">⇄ Переставить моих пчёл</button></div>
+<form id="askAI">
+ <div id="moveControls"><div class="row"><select id="moveGoal" aria-label="Цель перестановки"><option value="auto">Авто · по составу</option><option value="Blue">Синий фарм</option><option value="Red">Красный фарм</option><option value="White">Белый фарм</option><option value="Mixed">Универсальный</option><option value="attack">Атака и крит</option><option value="capacity">Вместимость</option><option value="convert">Конверсия</option><option value="count">Больше комбо</option></select>
+ <button id="moveRun" class="primary" type="button">Найти перестановку</button></div>
+ <label><input id="moveLock" type="checkbox"> Сохранить все действующие комбо</label></div>
     <label for="aiText"><b>Какие комбо собрать?</b></label>
     <div class="aiField"><textarea id="aiText" maxlength="400" rows="2" placeholder="Например, 5 комбо на урон и крит без мификов" required></textarea><button class="primary" type="submit" id="aiGo">Собрать</button></div>
     <div id="examples" class="row"><button type="button" data-prompt="Красный улей на атаку и крит">Красный · атака</button><button type="button" data-prompt="Синий улей на макрос">Синий · макрос</button><button type="button" data-prompt="Красный улей для буста">Красный · буст</button><button type="button" data-prompt="Белый улей на пыльцу и слизь">Белый · пыльца</button><button type="button" data-prompt="Собери 5 комбо для фарма без мификов и ивентовых пчёл">Для старта</button></div>
@@ -484,6 +491,207 @@ function plan(r,original){
 }
 
 
+// An inventory item is the original slot index, never just a species.
+const hiveSignature=h=>str(h.map(v=>v?[v.b,!!v.g,v.m||'',v.q??null]:null))
+const inventory=h=>str(h.filter(Boolean).map(v=>hiveSignature([v])).sort())
+function rearrangeGoal(h,requested){
+ if(requested!=='auto')return requested
+ const score={Blue:0,Red:0,White:0}
+ for(const v of h)if(v){
+  if(['Spicy','Precise'].includes(v.b))score.Red+=3
+  else if(['Buoyant','Tadpole'].includes(v.b))score.Blue+=3
+  else if(['Vector','Gummy','Carpenter'].includes(v.b))score.White+=2
+  else if(['Red','Blue'].includes(bee[v.b].color))score[bee[v.b].color]++
+ }
+ const [first,second]=Object.keys(score).sort((a,b)=>score[b]-score[a])
+ return score[first]>=3&&score[first]>score[second]*1.18?first:'Mixed'
+}
+const moveLabels={Blue:'Синий фарм',Red:'Красный фарм',White:'Белый фарм',Mixed:'Универсальный',attack:'Атака и крит',capacity:'Вместимость',convert:'Конверсия',count:'Число комбо'}
+function moveWeight(x,goal){
+ if(goal==='count')return 1
+ const id=+x.id.slice(2)
+ if(id===423&&goal==='Blue')return -100
+ // Equal unconditional capacity buffs have equal value regardless of the guide's ordering.
+ const stats=totals([x]).sum
+ const cap=stats.find(t=>t.stat==='Capacity'&&t.unit==='%')?.value
+ const field=stats.find(t=>t.stat===goal+' Field Capacity'&&t.unit==='%')?.value
+ const pollen=stats.find(t=>t.stat==='Pollen'&&t.unit==='%')?.value||0
+ if(goal==='capacity'){
+  if(cap)return 1+cap*10+pollen
+  if(id===346)return 101
+  if(id===388)return 181
+  if(stats.some(t=>t.stat.endsWith('Field Capacity')))return 61
+  return 1
+ }
+ if(['Blue','Red','White','Mixed'].includes(goal)){
+  if(cap)return 1+cap*2+3*pollen
+  if(field)return 1+Math.round(field*1.6)
+ }
+ const labels=new Set(goal==='attack'?['attack','crit']:['Blue','White','Red','Mixed'].includes(goal)?[goal,'farm']:[goal])
+ const preferred={Red:[306,339,390,415,382],Blue:[388,340,376,391],White:[398,318,356,377],Mixed:[350,397,389,322,336],attack:[425,426,326,349,374,399]}
+ const extra=preferred[goal]?.includes(id)?24:0
+ const base=rate(x,{labels,need:[],wanted:new Set()})
+ return 1+Math.round(base*2)+extra
+}
+function compatible(v,t,x){
+ return v?.b===t.bee&&(!t.gifted||v.g)&&(!x.mutation||v.m===x.mutation)
+}
+// Augmenting paths reserve scarce Gifted/mutated bees even if a generic slot was filled first.
+function allocate(jobs,layout){
+ const owner=Array(50).fill(-1),selected=[]
+ const req=jobs.flatMap((job,k)=>job.sources.map((src,j)=>({src,to:layout?.[k]?.[j]})))
+ function assign(n,seen){
+  const {src,to}=req[n]
+  function take(i){
+   if(seen[i])return false
+   seen[i]=true
+   if(owner[i]!==-1&&!assign(owner[i],seen))return false
+   owner[i]=n;selected[n]=i;return true
+  }
+  if(to!==undefined&&src.includes(to)&&take(to))return true
+  for(const i of src)if(owner[i]===-1&&take(i))return true
+  for(const i of src)if(take(i))return true
+  return false
+ }
+ const order=req.map((_,i)=>i).sort((a,b)=>req[a].src.length-req[b].src.length)
+ for(const i of order)if(!assign(i,[]))return null
+ return {req,selected}
+}
+function moveCandidate(h,jobs,layout){
+ const {req,selected}=allocate(jobs,layout),a=empty(),consumed=new Set(selected)
+ req.forEach(({to},j)=>a[to]=h[selected[j]])
+ const spare=[]
+ h.forEach((v,i)=>{if(v&&!consumed.has(i)){if(!a[i])a[i]=v;else spare.push(v)}})
+ for(let i=0;i<h.length;i++)if(h[i]&&!a[i]){
+  // Prefer a reciprocal swap so the displaced bee goes to the source slot.
+  const pair=spare.findIndex(v=>a[h.indexOf(v)]===h[i])
+  a[i]=spare.splice(pair,1)[0]
+ }
+ return a
+}
+function movesFor(src,dest){
+ const a=src.slice(),moves=[],same=(i,j)=>hiveSignature([a[i]])===hiveSignature([dest[j]])
+ for(let i=0;i<a.length;i++){
+  if(same(i,i))continue
+  let k=-1
+  for(let j=i+1;j<a.length;j++)if(!same(j,j)&&same(j,i)){k=j;if(same(i,j))break}
+  if(k<0)throw Error('Не удалось восстановить порядок пчёл.')
+  moves.push([i,k,a[i].b,a[k].b]);[a[i],a[k]]=[a[k],a[i]]
+ }
+ if(hiveSignature(a)!==hiveSignature(dest))throw Error('Ошибка проверки перестановок.')
+ return moves
+}
+function verifyReorder(h,proposal){
+ if(hiveSignature(h)!==proposal.source)throw Error('Улей изменился. Запусти анализ ещё раз.')
+ if(inventory(h)!==inventory(proposal.h)||h.some((v,i)=>!!v!==!!proposal.h[i]))throw Error('Изменился состав или набор занятых сот.')
+ const found=detected(proposal.h)
+ if(found.length!==proposal.found.length||found.some(x=>!proposal.found.includes(x)||!checkPattern(proposal.h,x)))throw Error('Комбо не прошло проверку.')
+ if(proposal.lock&&proposal.before.some(x=>!found.includes(x)))throw Error('Не удалось сохранить действующие комбо.')
+ movesFor(h,proposal.h)
+}
+async function rearrange(source,requested='auto',lock=false,cancel=()=>false){
+ const h=source.slice(),busy=h.flatMap((v,i)=>v?[i]:[]),goal=rearrangeGoal(h,requested)
+ if(busy.length<3)throw Error('Сначала поставь хотя бы три пчелы или открой сохранённый улей.')
+ const before=detected(h),weights=new Map(C.map(x=>[x,moveWeight(x,goal)]))
+ const value=xs=>xs.reduce((s,x)=>s+weights.get(x),0)
+ const pool=[]
+ for(const x of C){
+  const sources=x.slots.map(t=>busy.filter(i=>compatible(h[i],t,x)))
+  if(sources.some(s=>!s.length))continue
+  const paths=x.paths.filter(p=>p.every(i=>h[i])).map(p=>({p,changes:p.reduce((s,i,j)=>s+Number(!sources[j].includes(i)),0)})).sort((a,b)=>a.changes-b.changes)
+  const job={x,sources,paths,weight:weights.get(x)}
+  if(paths.length&&allocate([job]))pool.push(job)
+ }
+ const fixed=lock?pool.filter(j=>before.includes(j.x)):[]
+ const options=pool.filter(j=>j.weight>0&&!fixed.includes(j)).sort((a,b)=>b.weight-a.weight||a.paths.length-b.paths.length)
+ const baseScore=value(before)
+ let best={h,found:before,score:baseScore,changes:0},checked=0
+ const start=performance.now(),until=start+1800
+ let last=start
+ async function breathe(){
+  if(performance.now()-last>24){await new Promise(r=>setTimeout(r,0));last=performance.now()}
+  if(cancel())throw Error('Отменено')
+ }
+ // Keep several compatible inventories, then pack complete, non-overlapping patterns.
+ let beam=[{jobs:fixed,score:value(fixed),size:fixed.reduce((s,j)=>s+j.sources.length,0)}]
+ for(const job of options){
+  const next=beam.slice()
+  for(const state of beam){
+   if(state.size+job.sources.length>busy.length)continue
+   const jobs=state.jobs.concat(job)
+   if(allocate(jobs))next.push({jobs,score:state.score+job.weight,size:state.size+job.sources.length})
+  }
+  next.sort((a,b)=>b.score-a.score||a.size-b.size)
+  beam=next.slice(0,320)
+  await breathe()
+ }
+ // Also try small changes around an already good layout.
+ const trial=[]
+ // Seed the spatial search with known disjoint patterns. Only original bees are assigned.
+ for(const guide of guides){
+  const jobs=guide[2].map(id=>pool.find(j=>j.x.id==='HC'+id))
+  if(jobs.includes(undefined)||!allocate(jobs))continue
+  if(lock&&fixed.some(j=>!jobs.includes(j)))continue
+  trial.push({jobs,guide:true})
+ }
+ trial.push(...beam.slice(0,120))
+ for(const job of options){
+  if(!before.includes(job.x))trial.push({jobs:[...pool.filter(j=>before.includes(j.x)),job]})
+  if(!lock)trial.push({jobs:[job]})
+ }
+ let seed=35201
+ function random(){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}
+ const seen=new Set()
+ for(let pass=0;pass<4&&performance.now()<until;pass++){
+  for(const trialState of trial){
+   await breathe()
+   if(performance.now()>until)break
+   const jobs=trialState.jobs.slice()
+   if(!jobs.length||!allocate(jobs))continue
+   if(pass&&value(jobs)<best.score)continue
+   const reference=trialState.guide&&pass===0
+   const sets=jobs.map(j=>({j,order:j.paths.map(path=>({...path,cost:reference?j.x.paths.indexOf(path.p):path.changes+(pass?random()*pass:0)})).sort((a,b)=>a.cost-b.cost)}))
+   if(!reference)sets.sort((a,b)=>a.order.length-b.order.length||a.order[0].cost-b.order[0].cost)
+   const sorted=sets.map(s=>s.j),used=Array(50).fill(false),layout=[]
+   let nodes=0,solutions=0
+   function visit(k){
+    if(++nodes>280||solutions>=5||performance.now()>until)return
+    if(k===sets.length){
+     solutions++
+     const a=moveCandidate(h,sorted,layout),sig=hiveSignature(a)
+     if(seen.has(sig))return
+     seen.add(sig);checked++
+     const found=detected(a),score=value(found)
+     if(score<=baseScore||score<best.score||lock&&before.some(x=>!found.includes(x)))return
+     // Extra patterns that share a slot cannot be relied on for their bonuses.
+     const claimed=new Set()
+     for(const x of found){
+      const p=x.paths.find(p=>fits(a,x,p)&&p.every(i=>!claimed.has(i)))
+      if(!p)return
+      p.forEach(i=>claimed.add(i))
+     }
+     const changes=a.reduce((s,v,i)=>s+Number(hiveSignature([v])!==hiveSignature([h[i]])),0)
+     if(score>best.score||score===best.score&&changes<=best.changes){
+      const swaps=movesFor(h,a).length
+      if(score>best.score||changes<best.changes||swaps<best.swaps)best={h:a,found,score,changes,swaps}
+     }
+     return
+    }
+    for(const {p} of sets[k].order){
+     if(nodes>280||solutions>=5||performance.now()>until)break
+     if(p.some(i=>used[i]))continue
+     p.forEach(i=>used[i]=true);layout[k]=p;visit(k+1);p.forEach(i=>used[i]=false)
+    }
+   }
+   visit(0)
+  }
+ }
+ const z={...best,source:hiveSignature(h),before,goal,checked,baseScore,lock,reorder:true,r:{limit:50},moves:movesFor(h,best.h),possible:pool.length}
+ verifyReorder(h,z)
+ return z
+}
+
+
 const advisor=$('advisor')
 let proposal=null,revision=0
 function showDraft(h,focus=null,limit=50){
@@ -501,15 +709,16 @@ function aiMessage(text,kind=''){
  $('aiStatus').textContent=text;$('aiStatus').className=kind
 }
 function resetAI(){
- revision++;proposal=null;$('aiGo').disabled=false
+ revision++;proposal=null;$('moveRun').disabled=false;$('aiGo').disabled=false
  $('aiApply').disabled=true;$('aiApply').textContent='Применить к улью'
  advisor.querySelector('.aiLayout').classList.remove('hasResult')
  showDraft(hive)
+ if($('askAI').classList.contains('isMoving'))return moveIntro()
  aiMessage('Можно указать цвет, цель, количество комбо и названия пчёл. Для точного выбора укажи коды HC.')
  $('aiList').innerHTML='<p><b>Примеры запросов</b></p><p>«Собери HC375 и HC382»<br>«На 35 слотов для фарма без Bear Bee»<br>«Хочу улей с Precise на урон»</p><p>Помощник сравнит варианты по бонусам. Свободные соты останутся для твоих пчёл.</p>'
  $('aiNote').textContent='Сначала появится предпросмотр.'
 }
-$('assistantBtn').onclick=()=>{resetAI();advisor.showModal();$('aiText').focus()}
+$('assistantBtn').onclick=()=>{const full=hive.every(Boolean);setReorder(full);advisor.showModal();$(full?'moveGoal':'aiText').focus()}
 $('aiClose').onclick=()=>advisor.close()
 advisor.onclose=()=>{revision++}
 $('askAI').oninput=resetAI
@@ -532,12 +741,23 @@ function resultRows(z){
  $('aiList').scrollTop=0
 }
 $('askAI').onsubmit=async e=>{
- e.preventDefault();resetAI();const version=revision
- $('aiList').replaceChildren();$('aiGo').disabled=true
+ e.preventDefault()
+ if(!$('askAI').classList.contains('isMoving')&&/перестав|перестанов|не меняя пч|моих пч[её]л|оптимизируй.*улей|rearrange/i.test($('aiText').value)){
+ const t=norm($('aiText').value)
+ $('moveGoal').value=/атак|урон|крит/.test(t)?'attack':/вместим/.test(t)?'capacity':/конверс/.test(t)?'convert':/син|blue/.test(t)?'Blue':/крас|red/.test(t)?'Red':/бел|white/.test(t)?'White':'auto'
+ setReorder(true)
+ }
+ resetAI();const version=revision
+ $('aiList').replaceChildren();$('aiGo').disabled=true;$('moveRun').disabled=true
  aiMessage('Сравниваю размещения и проверяю соседство пчёл…')
  await new Promise(resolve=>setTimeout(resolve,30))
  if(version!==revision)return
  try{
+  if($('askAI').classList.contains('isMoving')){
+   const z=await rearrange(hive,$('moveGoal').value,$('moveLock').checked,()=>version!==revision)
+   if(version!==revision)return
+   proposal=z;showReorder(z);return
+  }
   const r=interpret($('aiText').value,{limit:+$('aiLimit').value,keep:$('aiMode').value==='keep',noGift:$('aiNoGift').checked,noMut:$('aiNoMut').checked,noMyth:$('aiNoMyth').checked,noEvent:$('aiNoEvent').checked})
   if($('aiMode').value==='keep'&&!r.keep&&hive.some(Boolean))throw Error('Для полной замены улья выбери «С нуля» и повтори запрос.')
   const index=selectGuide(r,$("aiText").value);const z=index<0?plan(r,hive):guidePlan(index,r,hive)
@@ -553,20 +773,86 @@ $('askAI').onsubmit=async e=>{
   advisor.querySelector('.aiLayout').classList.add('hasResult')
   showDraft(z.h,null,r.limit);resultRows(z)
  }catch(err){
+  if(version!==revision)return
   proposal=null;$('aiApply').disabled=true;aiMessage(err.message,'error');$('aiNote').textContent='Улей не изменён.'
- }finally{$('aiGo').disabled=false}
+ }finally{if(version===revision){$('aiGo').disabled=false;$('moveRun').disabled=false}}
 }
 $('aiApply').onclick=()=>{
  if(!proposal)return
  try{
   const z=proposal
-  validate(z.h,z.r.keep?hive:empty(),z.guide==null?z.r:{...z.r,wanted:new Set()},z.chosen)
+  if(z.reorder)verifyReorder(hive,z)
+  else validate(z.h,z.r.keep?hive:empty(),z.guide==null?z.r:{...z.r,wanted:new Set()},z.chosen)
   tab=3;swap=-1;mode='swap';choice=null
   commit(z.h);advisor.close()
   notify('Проверено и активно комбо: '+z.found.length+' · Отмена ↶')
   $('builder').scrollIntoView({block:'nearest'})
  }catch(err){aiMessage(err.message,'error');$('aiApply').disabled=true}
 }
+
+
+function setReorder(on){
+ $('askAI').classList.toggle('isMoving',on)
+ $('moveTabs').querySelectorAll('button').forEach((el,i)=>{el.classList.toggle('primary',i===+on);el.setAttribute('aria-pressed',String(i===+on))})
+ $('aiText').required=!on;$('aiLimit').disabled=on
+ $('aiGo').textContent=on?'Найти перестановку':'Собрать'
+ resetAI()
+}
+function moveIntro(){
+ const count=hive.filter(Boolean).length,found=detected(hive)
+ const goal=rearrangeGoal(hive,$('moveGoal').value)
+ aiMessage('Сейчас '+count+' пчёл · Комбо '+found.length+' · Цель — '+moveLabels[goal])
+ $('aiList').innerHTML=`<p>Меняются только позиции занятых сот. Каждая пчела сохраняет Gifted, мутацию и предмет. Пустые ячейки останутся пустыми.</p><p>${found.length?'Активны '+found.map(x=>x.name).join(', ')+'.':'Активных комбо пока нет.'}</p><p>Помощник отдаёт приоритет бонусам под выбранную цель. Если важно количество, выбери «Больше комбо». Изменения появятся в предпросмотре.</p>`
+ $('aiNote').textContent='Улей не меняется до применения.'
+}
+function showReorder(z){
+ const gained=z.found.filter(x=>!z.before.includes(x)),lost=z.before.filter(x=>!z.found.includes(x))
+ $('aiApply').disabled=!z.moves.length
+ $('aiApply').textContent=z.moves.length?'Применить обмены':'Без изменений'
+ $('aiNote').textContent='Состав сохранён · '+z.moves.length+' обменов · Отмена ↶'
+ advisor.querySelector('.aiLayout').classList.add('hasResult')
+ aiMessage(moveLabels[z.goal]+' · Комбо '+z.before.length+' → '+z.found.length+' · Вариантов проверено '+z.checked+'\n'+(z.moves.length?'Новых '+gained.length+' · Сохранено '+(z.found.length-gained.length)+' · Потеряно '+lost.length:z.possible?'Более полезной перестановки не нашёл.':'Для этих пчёл и занятых сот нет подходящих схем.'),'good')
+ showDraft(z.h)
+ $('aiCount').textContent='После · '+z.h.filter(Boolean).length+' пчёл'
+ const root=$('aiList');root.replaceChildren()
+ const summary=(xs)=>new Map(totals(xs).sum.map(v=>[v.stat+'|'+v.unit,v]))
+ const a=summary(z.before),b=summary(z.found)
+ const diff=[...new Set([...a.keys(),...b.keys()])].map(k=>{
+  const {stat,unit}=a.get(k)||b.get(k),zero=unit==='×'?1:0
+  let old=a.get(k)?.value??zero,now=b.get(k)?.value??zero
+  return old===now?'':`<div class="buffRow"><span>${stat}</span><b>${fmtBonus(old,unit)} → ${fmtBonus(now,unit)}</b></div>`
+ }).join('')
+ root.innerHTML=`<div class="row moveActions"><button type="button" id="seeOld">До</button><button type="button" id="seeNew">После</button></div>
+ ${lost.length?`<p class="loss">Исчезнут · ${lost.map(x=>x.name).join(', ')}</p>`:''}
+ ${z.moves.length?`<details class="swapSteps"><summary>Как переставить в игре · ${z.moves.length}</summary><small>Порядок снизу вверх, в каждом ряду слева направо. Выполняй обмены по очереди. Нажми на шаг для подсветки.</small>
+ ${z.moves.map(([a,b,x,y],i)=>`<button type="button" data-step="${i}">${i+1}. №${a+1} ${x} ⇄ №${b+1} ${y}</button>`).join('')}</details>`:''}
+ ${diff?'<b>Изменения постоянных бонусов</b>'+diff:''}`
+ $('seeOld').onclick=()=>{showDraft(hive);$('aiCount').textContent='До перестановки'}
+ $('seeNew').onclick=()=>{showDraft(z.h);$('aiCount').textContent='После перестановки'}
+ root.querySelectorAll('[data-step]').forEach(btn=>btn.onclick=()=>{
+  const h=hive.slice(),step=Number(btn.dataset.step)
+  for(const [a,b] of z.moves.slice(0,step))[h[a],h[b]]=[h[b],h[a]]
+  showDraft(h)
+  const [a,b]=z.moves[step]
+  for(const k of [a,b]){
+   const [x,y]=xy(k)
+   $('aiHive').firstElementChild.insertAdjacentHTML('beforeend',`<g transform="translate(${x*21} ${-y*14*H})"><circle r="12" fill="#183656" stroke="white" stroke-width="1"/><text y="3.6" text-anchor="middle" font-size="10" font-weight="700" fill="white">${k+1}</text></g>`)
+  }
+  $('aiCount').textContent='Шаг '+(step+1)+' · №'+(a+1)+' ⇄ №'+(b+1)
+ })
+ for(const [group,tag] of [[gained,'Добавится'],[lost,'Исчезнет'],[z.found.filter(x=>z.before.includes(x)),'Останется']]){
+  for(const x of group){
+   const el=document.createElement('button');el.type='button'
+   el.innerHTML=pattern(x,58,50)+`<span><b>${tag} · ${x.name}</b><small>${x.effect}</small></span>`
+   el.onclick=()=>{showDraft(group===lost?hive:z.h,x);$('aiCount').textContent=tag+' · '+x.name}
+   root.append(el)
+  }
+ }
+ root.scrollTop=0
+}
+$('moveTabs').children[0].onclick=()=>setReorder(false)
+$('moveTabs').children[1].onclick=()=>setReorder(true)
+$('moveRun').onclick=()=>$('askAI').requestSubmit()
 
 
 const scenarios={
