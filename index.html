@@ -46,6 +46,41 @@
 @media(max-width:740px){#moveTabs button,#moveRun,#moveGoal{font-size:12px}#moveGoal{min-width:120px}#advisor:has(.isMoving) #aiList{max-height:225px}}
 .sections button.primary:hover,.guideIntro button.primary:hover{background:#1161a4;color:white}#bananaBtn{background:#ffdf86;border:1px solid #dfa129;color:#643700;font-weight:700}#dialog:has(#bananaGuide){width:min(780px,95vw);max-height:91dvh}#bananaGuide a{color:#165caf;font-weight:600;white-space:nowrap}#bananaGuide .sections{gap:6px}#bananaGuide .sections button{font-size:12px;padding:8px}.guideIntro{background:#fff6dd;border-radius:10px;padding:14px;margin:12px 0}.guideIntro p{margin:8px 0}.tip{display:grid;grid-template-columns:110px 1fr;border-top:1px solid #dadfe6;padding:12px 0;align-items:center;gap:14px}.tip button{padding:6px}.tip strong{display:block;color:#175d48;font-size:12px;white-space:pre-line}.tip .row a{margin-left:auto}.tip p{margin:5px 0;font-size:13px}.tip small{display:block}.summary{padding:12px;background:white;border-radius:9px;margin:0 0 14px;border:1px solid #c5d2df}.summary h3{margin:4px 0 8px}.buffRow{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:13px;font-weight:600;padding:9px 0;border-bottom:1px solid #e6eaef}.buffRow small{display:block;font-weight:400;font-size:12px}.buffRow b{font-size:16px;color:#0b7959}.buffRow .minus{color:#be3333}.conditions{margin:10px 0;padding:10px 12px;border-radius:8px;background:#eef6ff}.conditions>small{display:block}.buffRow input[type=number]{width:68px;padding:6px}.buffRow input[type=checkbox]{width:20px;height:20px;accent-color:#1476cb}#sumBuffs{margin-bottom:12px}#bananaGuide .tip:first-of-type{margin-top:8px}
 @media(max-width:600px){.tip{grid-template-columns:74px minmax(0,1fr);gap:8px}.tip button{padding:2px}.tip .row a{margin-left:0}.tip .row{gap:4px}.tip small,.tip p,.tip strong{font-size:11px}.tip .pattern{height:60px}.guideIntro h2{font-size:18px}#bananaGuide .sections button{font-size:11px;padding:6px}.buffRow small{overflow-wrap:anywhere}}
+#guideLink{display:block;color:#805009;border-bottom:2px solid #ffb625;padding:5px 0}
+#fieldbook{--ink:#1553a0;--light:#eaf4ff;--edge:#bfdcff;--deep:#102d5c;max-width:1090px;margin:auto;padding:0 16px 40px;font-size:15px}
+#fieldbook.gbRed{--ink:#ad3020;--light:#fff1ec;--edge:#ffd3c5;--deep:#621a29}
+.gbTop,.gbTop div,.gbHero,.gbSwitch,.gbCompare div,.gbStep,.gbCore{display:flex;align-items:center;gap:10px}
+.gbTop{justify-content:space-between;margin:20px auto;flex-wrap:wrap;color:var(--ink)}
+.gbTop div,.gbSwitch{gap:4px;background:#eef0f4;padding:4px;border-radius:11px;width:fit-content}
+.gbTop div a,.gbSwitch button{border:0;box-shadow:none;background:transparent;color:#4b5a70;padding:9px 14px;border-radius:8px;font-size:14px}
+.gbTop a[aria-current=page],.gbSwitch button[aria-pressed=true]{background:var(--ink);color:white}
+.gbHero{background:radial-gradient(ellipse at top right,#ffffff26,transparent 58%),linear-gradient(115deg,var(--deep),var(--ink));border-radius:20px;color:white;justify-content:space-between;padding:32px 38px;overflow:hidden}
+.gbHero b{font-size:13px;letter-spacing:.5px;color:#ffdf91}
+.gbHero h1{font-size:clamp(30px,5vw,46px);margin:8px 0}
+.gbHero p{max-width:540px;color:white;font-size:16px}
+.gbHero div+div{display:flex;transform:rotate(-8deg)}
+.gbHero svg{width:100px;height:100px;filter:drop-shadow(0 6px 6px #0003)}
+.gbHero svg:nth-child(2){transform:translateY(-28px) scale(1.2)}
+.gbGrid,.gbCompare{display:grid;grid-template-columns:1.28fr 1fr;gap:18px}
+.gbGrid section{background:white;border:1px solid #e1e4eb;border-radius:17px;padding:22px;margin-top:18px;box-shadow:0 4px 12px #24364e06}
+.gbGrid h2{margin-bottom:14px}
+.gbGrid p{margin:5px 0 10px}
+.gbCore{margin:16px 0;gap:6px}
+.gbCore div{background:var(--light);color:var(--ink);font-weight:600;flex:1;text-align:center;border-radius:12px;padding:7px 0 12px;font-size:13px}
+.gbCore svg{display:block;margin:auto;width:45px;height:45px}
+.gbCore strong{display:block;font-size:21px}
+.gbGrid summary{color:var(--ink);font-weight:650;cursor:pointer;padding:10px 0}
+.gbCompare{grid-template-columns:1fr 1fr;gap:2px 14px;font-size:13px}
+.gbCompare div{gap:3px;border-bottom:1px solid #eee}
+.gbCompare b{margin-left:auto;color:var(--ink)}
+.gbGrid aside{margin-top:12px;padding:14px;background:var(--light);border-left:3px solid var(--ink);border-radius:4px 10px 10px 4px;line-height:1.55}
+.gbStep{align-items:flex-start;margin-top:15px}
+.gbStep i{font:700 14px/28px "Segoe UI";flex:none;width:28px;text-align:center;border-radius:50%;color:var(--ink);background:var(--light)}
+.gbStep h3{line-height:1.6}
+.gbStat{padding:9px 0;border-top:1px solid var(--edge);font-weight:600;color:var(--ink)}
+.gbStat+h3{margin-top:15px}
+@media(max-width:800px){.gbGrid{display:block}.gbHero svg{height:60px;width:60px}.gbHero{padding:23px}.gbTop{margin:14px 0}nav{height:auto;min-height:60px}}
+@media(max-width:590px){.gbHero div+div{display:none}.gbGrid section{padding:14px;margin-top:12px}#fieldbook{padding:0 9px 30px}.gbCore div{font-size:11px}.gbCore{gap:3px}.gbCore svg{width:35px;height:35px}.gbSwitch button,.gbTop div a{padding:9px;font-size:13px}.gbCompare{grid-template-columns:1fr}.gbHero p{font-size:15px}.gbTop div{width:100%}.gbTop div a{flex:1;text-align:center}#guideLink{margin:0 6px}nav span.end{font-size:10px;padding:5px}}
 
 
 #blueBtn{background:#0968be;color:white;border-color:#12589b}
@@ -1278,6 +1313,87 @@ function shareBox(h,title='Улей'){
 }
 $('share').onclick=()=>shareBox(hive)
 
+
+;(function(){
+const builder=document.querySelector('main'),book=document.createElement('article')
+book.id='fieldbook'
+builder.after(book)
+const link=document.createElement('a')
+link.id='guideLink'
+link.href='#guides-blue'
+link.textContent='Гайды'
+document.querySelector('nav .end').before(link)
+const pages=[
+{
+ title:'Синий улей',field:'Pine Tree Forest',passive:'Pop Star',source:'1NmaLoyxO-Lb8qTGjGNcXjC-73yInSxhsNTl2f8S4HpQ',credit:'Blue Hive Guide v1.1.1 · BSGH',
+ lead:'Наполняй шары рядом с собой, лопай пузыри для Pop Star и возвращайся к улью за мёдом.',
+ variants:[
+ ['До Digital Bee',{Buoyant:18,Tadpole:10,Diamond:4,Music:3},'Ninja Bubble Exhausted Bucko Commander Looker Cool Bumble Stubborn Basic Bear Festive Tabby Gummy Puppy','Состав Pre-RBC для развитого синего улья. Buoyant дают шары, Tadpole помогают растить Pop Star, а Music поддерживают Melody.'],
+ ['С Digital Bee',{Buoyant:17,Tadpole:9,Diamond:7,Music:3,Digital:1},'','Manual Mini Diamond. Начни с трёх Music. Когда шары стабильно наполняются, попробуй оставить две и добавить Diamond. Остальные слоты подбирай под свои предметы и скорость сбора.']
+ ],
+ stages:[
+ ['Переход в синий','Получи Supreme Star Amulet (SSA) с Pop Star. Открой 50 сот и постепенно замени временных пчёл на мифических. На 15–16 уровне, когда состав готов, займись Gifted.'],
+ ['Порядок Gifted','Начни с одной Buoyant и одной Tadpole. Доведи число Gifted Tadpole до пяти для стабильного Baby Love. Затем чередуй 1–2 Buoyant и одну Tadpole, пока все Tadpole не станут Gifted.'],
+ ['Уровни 17–18','На 17 уровне начни походы в Robo Bear Challenge за Digital Bee. Сначала прокачай White Drives, затем Blue Drives. На 18 уровне присмотрись к SSA 4/5 с Pop Star и Star Shower.']
+ ],
+ stats:['Convert Rate ×1.25','Blue Pollen +70%','Critical Chance +7%','Pollen +20%','Bee Ability Rate +7% или Bee Gather Pollen +70%'],
+ tips:'Ставь Diamond ближе к центру, примерно в шестой ряд снизу. Buoyant и ивентовых можно сдвинуть к краям. Ради этой небольшой прибавки не стоит терять Gifted-мифика.',
+ mutations:'Buoyant — Ability Rate, Tadpole и Music — Movespeed, Diamond — Convert Amount. В первую очередь смотри, успеваешь ли ты наполнять шары.',
+ steps:[
+ ['Держись у шаров','На Pine Tree Forest собирай пузыри и синие жетоны. Если звезда Star Shower упала далеко от шаров, продолжай сбор рядом с ними.'],
+ ['Лови синие лепестки','Держись ближе к центру поля и подбирай Blooms. Поддерживай хотя бы ×1 Blue Petal, чтобы рюкзак наполнялся медленнее.'],
+ ['Разгружайся каждые 2–3 Pop Star','Вернись к улью, переработай пыльцу и снова выходи на поле. Если рюкзак регулярно заполняется раньше даже с Blue Petal, попробуй уменьшить число Tadpole на одну.']
+ ]},
+{
+ title:'Красный улей',field:'Pepper Patch',passive:'Scorching Star + Star Saw',source:'1ApkRGYRlxL-FVz_QE1TiSN4lOsqT8JZ_ObSDaunV7Ms',credit:'Red Hive Guide v5.0 · BSGH',
+ lead:'Подготовь метки и Precision до появления звезды. Самые сильные усиления прибереги для Scorching Star.',
+ variants:[11,10].map(n=>[n===11?'11 Precise':'10 Precise + Shy',{Spicy:12,Precise:n,Vector:10,Baby:3},'Carpenter Music Fire Shocked Riley Hasty Stubborn Rad Basic Digital Tabby Bear Photon Crimson'+(n===10?' Shy':''),n===11?'Базовый Normal Red. Дополнительная Precise помогает чаще получать выстрелы и обновлять метки.':'Вариант с Shy даёт больше Bee Ability Pollen и ещё один источник Token Link. Для него понадобится свободный слот под Beequip.']),
+ stages:[
+ ['Когда переходить','Авторы советуют дождаться 20 уровня и накопить 1,5–2 Qd мёда или больше. В бюджет входят полностью Gifted-состав и SSA 5/5 с обеими пассивками.'],
+ ['Что подготовить','Собери материалы для Dark Scythe и закрой 250 заданий Riley Bee. Подготовь Horn и Drum для Melody, прокачай Sticker Stack. Для сильного буста заранее договорись о помощи с опылением поля.'],
+ ['Digital Bee','До серьёзных бустов авторы рекомендуют вложить в Digital Bee по 500 Red и White Drives. Следующая цель — хотя бы 100 Glitched Drives.']
+ ],
+ stats:['Red Pollen +70%','Pollen +20%','Critical Chance +7%','Bee Gather Pollen +70%','Instant Conversion +12% или Bee Ability Rate +7%'],
+ tips:'Три Baby хватит, если у каждой есть мутация Movespeed +5 или выше. Иначе оставь четыре источника Baby Love. Проверь, что вместе с предметами есть три источника Melody.',
+ mutations:'Для мёда прокачивай уровни и мутации в порядке Vector → Precise → Spicy. Для Vector и Precise ищи Movespeed, для Spicy — Ability Rate. Если важнее атака, первым поднимай уровень Precise.',
+ steps:[
+ ['Подготовь Pepper Patch','Активируй Sticker Stack, набери ×10 Precision. Подведи Scorching Star к 15–20 из 30, а Star Saw — к 2 из 3.'],
+ ['Перед звездой','Поставь 4–5 Precise Marks. Подбирай лепестки, по возможности набери ×100 Red Petal. Встань ближе к центру и постарайся совместить X-Flame с началом Scorching Star.'],
+ ['Пока активна Scorching Star','Дай огню погореть около четырёх секунд перед превращением в Dark Flames. Используй Dark Scythe короткими нажатиями. Обновляй метки и активируй цели, но не стой в них, чтобы сохранить Flame Heat.']
+ ]}
+]
+let variant=0
+function render(){
+ const red=location.hash==='#guides-red',d=pages[+red]
+ const [label,core,extras,note]=d.variants[variant],all={...core,...Object.fromEntries(extras.split(' ').filter(Boolean).map(n=>[n,1]))}
+ const size=Object.values(all).reduce((a,b)=>a+b),count=n=>hive.filter(v=>v?.b===n).length
+ const have=Object.keys(all).reduce((a,n)=>a+Math.min(count(n),all[n]),0)
+ const list=rows=>rows.map(([t,p],i)=>`<div class="gbStep"><i>${i+1}</i><div><h3>${t}</h3><p>${p}</p></div></div>`).join('')
+ book.className=red?'gbRed':''
+ book.innerHTML=`<div class="gbTop"><a href="#builder">← К конструктору</a><div>${pages.map((x,i)=>`<a href="#guides-${i?'red':'blue'}" aria-current="${i===+red?'page':'false'}">${x.title}</a>`).join('')}</div></div>
+ <div class="gbHero"><div><b>${d.field}　/　${d.passive}</b><h1>${d.title}</h1><p>${d.lead}</p></div><div aria-hidden="true">${Object.keys(core).slice(0,3).map(icon).join('')}</div></div>
+ <div class="gbGrid"><div><section><h2>Состав улья</h2><div class="gbSwitch">${d.variants.map(([s],i)=>`<button aria-pressed="${i===variant}">${s}</button>`).join('')}</div>
+ <div class="gbCore">${Object.entries(core).map(([b,n])=>`<div>${icon(b)}<strong>×${n}</strong>${b}</div>`).join('')}</div>
+ <p>${note}</p>
+ <details><summary>Сравнить с моим ульем · ${have} из ${size} совпало</summary>
+ <p>${size===50?'Все 50 сот':'Только основа, 13 свободных сот'} · По видам пчёл, без учёта Gifted, мутаций и предметов. Твой улей не изменится.</p>
+ <div class="gbCompare">${Object.entries(all).map(([b,n])=>`<div>${icon(b)}${b}<b>${count(b)>=n?'✓ ':''}${count(b)} / ${n}</b></div>`).join('')}</div></details>
+ <aside>${d.tips}</aside></section>
+ <section><h2>Как провести буст</h2>${list(d.steps)}</section></div>
+ <div><section><h2>План развития</h2>${list(d.stages)}</section>
+ <section><h2>Характеристики SSA</h2><p>${d.passive} · Максимальные значения для ориентира</p>${d.stats.map(s=>`<div class="gbStat">${s}</div>`).join('')}<h3>Мутации</h3><p>${d.mutations}</p></section></div></div>
+ <div class="gbTop"><a href="#builder">← К конструктору</a><a href="https://docs.google.com/document/d/${d.source}/edit" target="_blank" rel="noopener">Источник · ${d.credit} ↗</a></div>`
+ book.querySelectorAll('button').forEach((btn,i)=>btn.onclick=()=>{const open=book.querySelector('details').open;variant=i;render();book.querySelector('details').open=open;book.querySelectorAll('button')[i].focus({preventScroll:true})})
+}
+function route(){
+ const show=['#guides-blue','#guides-red'].includes(location.hash)
+ book.hidden=!show;builder.hidden=show
+ if(show){variant=0;render();window.scrollTo(0,0)}
+ else if(['#builder','#catalog'].includes(location.hash))$(location.hash.slice(1))?.scrollIntoView()
+}
+window.addEventListener('hashchange',route)
+route()
+})();
 
 function moving(d,i){return position(d.group.x,d.group.p.indexOf(d.src),i)}
 function free(d,p){return p.every(k=>k>=0&&(!hive[k]||d.group.p.includes(k)))}
