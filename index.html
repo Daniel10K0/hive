@@ -46,7 +46,9 @@
 @media(max-width:740px){#moveTabs button,#moveRun,#moveGoal{font-size:12px}#moveGoal{min-width:120px}#advisor:has(.isMoving) #aiList{max-height:225px}}
 .sections button.primary:hover,.guideIntro button.primary:hover{background:#1161a4;color:white}#bananaBtn{background:#ffdf86;border:1px solid #dfa129;color:#643700;font-weight:700}#dialog:has(#bananaGuide){width:min(780px,95vw);max-height:91dvh}#bananaGuide a{color:#165caf;font-weight:600;white-space:nowrap}#bananaGuide .sections{gap:6px}#bananaGuide .sections button{font-size:12px;padding:8px}.guideIntro{background:#fff6dd;border-radius:10px;padding:14px;margin:12px 0}.guideIntro p{margin:8px 0}.tip{display:grid;grid-template-columns:110px 1fr;border-top:1px solid #dadfe6;padding:12px 0;align-items:center;gap:14px}.tip button{padding:6px}.tip strong{display:block;color:#175d48;font-size:12px;white-space:pre-line}.tip .row a{margin-left:auto}.tip p{margin:5px 0;font-size:13px}.tip small{display:block}.summary{padding:12px;background:white;border-radius:9px;margin:0 0 14px;border:1px solid #c5d2df}.summary h3{margin:4px 0 8px}.buffRow{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:13px;font-weight:600;padding:9px 0;border-bottom:1px solid #e6eaef}.buffRow small{display:block;font-weight:400;font-size:12px}.buffRow b{font-size:16px;color:#0b7959}.buffRow .minus{color:#be3333}.conditions{margin:10px 0;padding:10px 12px;border-radius:8px;background:#eef6ff}.conditions>small{display:block}.buffRow input[type=number]{width:68px;padding:6px}.buffRow input[type=checkbox]{width:20px;height:20px;accent-color:#1476cb}#sumBuffs{margin-bottom:12px}#bananaGuide .tip:first-of-type{margin-top:8px}
 @media(max-width:600px){.tip{grid-template-columns:74px minmax(0,1fr);gap:8px}.tip button{padding:2px}.tip .row a{margin-left:0}.tip .row{gap:4px}.tip small,.tip p,.tip strong{font-size:11px}.tip .pattern{height:60px}.guideIntro h2{font-size:18px}#bananaGuide .sections button{font-size:11px;padding:6px}.buffRow small{overflow-wrap:anywhere}}
-#guideLink{display:block;color:#805009;border-bottom:2px solid #ffb625;padding:5px 0}
+#guideLink{display:block}
+header nav a{border-bottom:2px solid transparent;padding:5px 0}
+header nav a[aria-current="location"]{color:#805009;border-bottom-color:#ffb625}
 #fieldbook{--ink:#1553a0;--light:#eaf4ff;--edge:#bfdcff;--deep:#102d5c;max-width:1090px;margin:auto;padding:0 16px 40px;font-size:15px}
 #fieldbook.gbRed{--ink:#ad3020;--light:#fff1ec;--edge:#ffd3c5;--deep:#621a29}
 .gbTop,.gbTop div,.gbHero,.gbSwitch,.gbCompare div,.gbStep,.gbCore{display:flex;align-items:center;gap:10px}
@@ -1387,6 +1389,11 @@ function render(){
 }
 function route(){
  const show=['#guides-blue','#guides-red'].includes(location.hash)
+ const current=show?link.hash:location.hash==='#catalog'?'#catalog':'#builder'
+ for(const item of document.querySelectorAll('header nav a')){
+  if(item.hash===current)item.setAttribute('aria-current','location')
+  else item.removeAttribute('aria-current')
+ }
  book.hidden=!show;builder.hidden=show
  if(show){variant=0;render();window.scrollTo(0,0)}
  else if(['#builder','#catalog'].includes(location.hash))$(location.hash.slice(1))?.scrollIntoView()
