@@ -101,6 +101,16 @@ header nav a[aria-current="location"]{color:#805009;border-bottom-color:#ffb625}
 .gbSwitch{flex-wrap:wrap}
 .gbCore{display:grid;grid-template-columns:repeat(auto-fit,minmax(70px,1fr))}
 @media(max-width:590px){.gbPath,#gbLibrary{padding:13px}.gbRoad{grid-template-columns:1fr 1fr}.gbRoad button{font-size:13px;padding:10px 6px;gap:4px}.gbCore{grid-template-columns:repeat(3,1fr)}.gbCore:has(>div:nth-child(4):last-child){grid-template-columns:repeat(4,1fr)}}
+.gbLayout{display:grid;grid-template-columns: minmax(155px,40%) 1fr;gap:16px;margin:14px 0;align-items:center}
+.gbHoney{padding:9px 3px;border-radius:16px;background:linear-gradient(155deg,var(--deep),#101828);box-shadow:inset 0 0 0 1px #0001}
+.gbHoney svg{display:block;width:100%;max-height:490px}
+.gbLayout small{display:block;margin:5px 0;line-height:1.35}
+.gbUse{background:var(--ink);border:0;color:white;margin:6px 0;padding:12px;width:100%;font-size:15px}
+.gbUse:hover{background:var(--deep)}
+.gbKinds{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:4px;margin-top:12px}
+.gbKinds span{display:flex;align-items:center;font-size:12px;font-weight:600;background:var(--light);color:var(--deep);border-radius:8px;padding:2px}
+.gbKinds svg{width:24px;height:24px}
+@media(max-width:980px) and (min-width:801px),(max-width:485px){.gbLayout{grid-template-columns:1fr;gap:12px}.gbHoney svg{height:405px}.gbKinds{grid-template-columns:repeat(auto-fit,minmax(110px,1fr))}}
 
 
 #blueBtn{background:#0968be;color:white;border-color:#12589b}
@@ -1334,6 +1344,44 @@ function shareBox(h,title='Улей'){
 $('share').onclick=()=>shareBox(hive)
 
 
+// Rows in the illustrations run top to bottom. Builder slots start at the bottom.
+const faces={U:'Buoyant',T:'Tadpole',D:'Diamond',M:'Music',N:'Ninja',F:'Frosty',B:'Bubble',b:'Bumble',K:'Bucko',C:'Commander',c:'Cool',E:'Exhausted',L:'Looker',S:'Stubborn',a:'Basic',A:'Baby',g:'Gummy',r:'Bear',f:'Festive',t:'Tabby',p:'Puppy',z:'Fuzzy',h:'Hasty',s:'Shocked',o:'Bomber',d:'Digital',P:'Precise',V:'Vector',X:'Spicy',i:'Fire',R:'Riley',x:'Rad',j:'Shy',Y:'Carpenter',q:'Crimson',H:'Photon',v:'Vicious',l:'Lion',w:'Windy',G:'Rage',e:'Brave'}
+const layouts={
+ solo:'B---B BBBBB BBBBB DDBDD CDNDs cBKFb MLShM AMMMA ATzUA fgart',
+ group:'N---N NNNNN NNNNN DNDND CDDDE cBKFb MLSoM AMMMA ATzUA fgart',
+ transition:'UUUUU UUUUU UUUUU TTTTT TTTTT AAzAA cLCSb NKsBD MMaMM tgprf',
+ pre:'UUUUU UUUUU UUUUU TUUUT TTDTT TDDDT STNTE bLMCK cMaMB grtpf',
+ mini:'UUUUU UUUUU UUUUU TUDUT TDDDT TDDDT MTTTN bMaML ECpBK frdgt',
+ honey:'UUUUU UUUUU UUDUU UDDDU TDDDT TDDDT TDMDT TMNMT BbpKE grdft',
+ semi:'UUUUU UUUUU UUUUU TTUTT TDDDT TDDDT KDTDB SENCL bMMMc frapt',
+ full:'UUUUU UUUUU UUUUU TTDTT TDDDT TDDDT KDDDB SENCL bMMMc frapt',
+ bare:'----- --X-- XXXXX XXXXX PPPPP PPPPP VVVVV VVrVV AdRqY xAaMS',
+ normal:'trdHq XXXXX XXXXX VXVXV VVVVV PVPVP PPPPP YPjPM RAAAh isaxS',
+ budget:'trdHq XXXXX XXVXX VXVXV VVVVV PPPPP PPPPP YYPYM RAAAh isaxS',
+ rbc:'PPPPP PPPPP VVVVV VVVVV VVUVV XXXXX TTTTT hlMYG SeaCR tdrvw'
+}
+const routes=[['solo','transition','pre','mini','semi','full'],['bare','bare','budget','normal','rbc']]
+function guideHive(red,stage,variant){
+ let key=routes[+red][stage]
+ if(!red&&stage===0&&variant)key='group'
+ if(!red&&stage===3&&variant)key='honey'
+ const cells=layouts[key].replaceAll(' ','').match(/.{5}/g).reverse().join('').split('')
+ if(key==='group'&&variant===2){
+  let n=0
+  cells.forEach((v,i)=>{if(v==='-'||v==='N')cells[i]=n++%3===0&&n<=13?'F':'N'})
+ }
+ if(key==='normal'&&!variant)cells[cells.indexOf('j')]='P'
+ if(key==='budget'&&variant)cells[12]='j'
+ const seen=new Set()
+ return cells.map(code=>{
+  if(code==='-')return null
+  const b=faces[code],g=red||stage>=3||!seen.has(b)||stage===2&&b==='Tadpole'
+  seen.add(b)
+  return {b,g,m:'',q:null}
+ })
+}
+
+
 ;(function(){
 const builder=document.querySelector('main'),book=document.createElement('article')
 book.id='fieldbook'
@@ -1349,7 +1397,7 @@ const pages=[
  lead:'Наполняй шары рядом с собой, лопай пузыри для Pop Star и возвращайся к улью за мёдом.',
  variants:[
  ['До Digital Bee',{Buoyant:18,Tadpole:10,Diamond:4,Music:3},'Ninja Bubble Exhausted Bucko Commander Looker Cool Bumble Stubborn Basic Bear Festive Tabby Gummy Puppy','Состав Pre-RBC для развитого синего улья. Buoyant дают шары, Tadpole помогают растить Pop Star, а Music поддерживают Melody.'],
- ['С Digital Bee',{Buoyant:17,Tadpole:9,Diamond:7,Music:3,Digital:1},'','Manual Mini Diamond. Начни с трёх Music. Когда шары стабильно наполняются, попробуй оставить две и добавить Diamond. Остальные слоты подбирай под свои предметы и скорость сбора.']
+ ['С Digital Bee',{Buoyant:17,Tadpole:9,Diamond:7,Music:3,Digital:1},'Ninja Bumble Basic Looker Exhausted Commander Puppy Bubble Bucko Festive Bear Gummy Tabby','Manual Mini Diamond. Начни с трёх Music. Когда шары стабильно наполняются, попробуй оставить две и добавить Diamond. Остальные слоты подбирай под свои предметы и скорость сбора.']
  ],
  stages:[
  ['Переход в синий','Получи Supreme Star Amulet (SSA) с Pop Star. Открой 50 сот и постепенно замени временных пчёл на мифических. На 15–16 уровне, когда состав готов, займись Gifted.'],
@@ -1391,7 +1439,7 @@ const switchBlue=blue.variants, normal=redGuide.variants
 const pathBlue=[
 ['Ранний','Первая Pop Star','Начало синего пути в этом гайде — первая SSA с Pop Star. Пока мификов мало, основу сбора обеспечат доступные пчёлы.',[
  ['Соло',{Bubble:14,Diamond:6,Music:5,Baby:4},'Buoyant Tadpole Fuzzy Ninja Frosty '+solo,'Соло-шаблон из таблицы занимает 47 сот. Bubble дают пузыри для Bubble Bloat. По возможности используй Gifted Bubble. Три оставшихся места в таблице не заданы.'],
- ['С другими синими',{Ninja:12,Frosty:6,Diamond:6,Music:5,Baby:4},'Buoyant Tadpole Fuzzy Bubble Bucko Exhausted Commander Looker Bomber Stubborn Cool Bumble Basic Bear Tabby Gummy Festive','Пример для 50 сот. Когда на поле хватает чужих пузырей, отдай свободные места Ninja и Frosty примерно в пропорции 2 к 1. В документе точные количества этих двух пчёл открыты.']
+ ['Группа · 50',{Ninja:12,Frosty:6,Diamond:6,Music:5,Baby:4},'Buoyant Tadpole Fuzzy Bubble Bucko Exhausted Commander Looker Bomber Stubborn Cool Bumble Basic Bear Tabby Gummy Festive','Пример для 50 сот. Когда на поле хватает чужих пузырей, отдай свободные места Ninja и Frosty примерно в пропорции 2 к 1. Это адаптация по тексту гайда.']
  ],[
  ['Сначала пассивка','На первой SSA достаточно Pop Star. Побереги мёд на новые слоты и мификов. Если нет Buoyant, Tadpole или Fuzzy, временно оставляй Bubble.'],
  ['Удерживай Focus','Пять Music вместе с Looker и Commander дают семь источников Focus. Пока мало Polar Power, жетоны могут заканчиваться даже при шести источниках.'],
@@ -1417,7 +1465,7 @@ const pathRed=[
 ['Бюджет','Budget Red','Если не хватает двух Smiley Sticker с Honey Mark, закрой нехватку меток тремя Carpenter.',[11,10].map(n=>[n===11?'11 Precise':'10 Precise + Shy',{Spicy:11,Precise:n,Vector:9,Carpenter:3,Baby:3},redBase+(n===10?' Shy':''),'Временный вариант до получения предметов с Honey Mark. Single Mitten тоже можно использовать как промежуточную замену.']),[['Первый Honey Mark','Получив первый Smiley Sticker с нужной способностью, поменяй одну Carpenter на Vector. Получится 10 Vector и 2 Carpenter.'],['Второй Honey Mark','Со вторым таким предметом замени ещё одну Carpenter на Spicy. Теперь в улье 12 Spicy, 10 Vector и одна Carpenter.'],['Перед бустом','Проверь, что в поле держатся Melody и Baby Love. При слабых мутациях Baby верни четвёртый источник даже ценой одной боевой пчелы.']],redGuide.tips],
 ['Основной','Normal Red','Состав для бустов с двумя Honey Mark от предметов. Выбери между дополнительной Precise и Shy.',normal,[['Проверка атаки','Во время буста ориентируйся на 85–90 атаки у Precise. Если не хватает, возьми Bee Attack на Ant или Stick Bug Amulet.'],['Отработка цикла','На пробном бусте следи за моментом X-Flame и за длительностью меток. Меняй число источников Red Boost, если звезда стабильно опережает огонь.'],['Следующий апгрейд','Сначала улучши Gather Amount на Digital. Из мификов приоритет у Vector и Precise. Дорогие мутации на Spicy можно отложить.']],redGuide.tips],
 ['RBC','Vector Spam','Специализация для долгой прокачки Glitched Drives и высоких раундов Robo Bear Challenge.',[
- ['Vector Spam',{Vector:14,Precise:10,Spicy:5,Tadpole:5},'Carpenter Lion Music Commander Riley Rage Stubborn Brave Hasty Basic Bear Tabby Windy Vicious Digital','В таблице 49 пчёл. Оставшийся слот выбирай под задания и слабые места состава. Для обычных цветных Drives достаточно основного красного улья.']
+ ['Vector Spam',{Vector:14,Precise:10,Spicy:5,Tadpole:5},'Carpenter Lion Music Commander Riley Rage Stubborn Brave Hasty Basic Bear Tabby Windy Vicious Digital Buoyant','В таблице 49 пчёл, ещё одна Buoyant показана в центре схемы. Она включена в расстановку. Для обычных цветных Drives достаточно основного красного улья.']
  ],[['Когда собирать','Авторы рекомендуют полностью Gifted улей 20 уровня, Dark Scythe и Sticker Stack около ×250. Отдельная пересборка оправдана при долгом фарме, например от 100 Glitched Drives.'],['Triangulate','Растягивай треугольники через Honey, Pollen и Precise Marks. Проход через Precise Mark обеспечивает крит.'],['Запасной способ','Если тяжело ловить треугольники, поддерживай Precise Mark и активируй цели Target Practice. Используй Precise Shots с Flame Heat, когда нужно разгрузиться.']],'Для R25 заранее договорись о помощи с опылением. На заданиях с несколькими полями особенно важны Fuzzy.']
 ]
 
@@ -1509,11 +1557,17 @@ redTopics.push(['Игра с друзьями и разбор ошибок',[
 const packs=[
 ['Glitter ×1','Loaded Dice ×4','Super Smoothie ×1','Sticker Stack','Wealth Clock ×5','Нектары по 20 ч и больше','Puffshroom Blessing ×100','Для сильного буста — Jelly Beans ×20+ и шары','Для RBC — Blue, White и Glitched Drive'],
 ['Glitter ×2 и Loaded Dice ×4','Super Smoothie ×2','Stingers ×120–160','Gumdrops ×900–1200','Jelly Beans ×40–60','Coconuts ×180–240 и Cloud Vials ×10','Нектары по 20 ч и больше','Wealth Clock ×5 и Sticker Stack','Puffshroom Blessing ×100','Balloon Blessing ×40–60+ и Mondo Blessing']]
+pathBlue[0][3].splice(1,0,['Группа · 47',{Ninja:14,Diamond:6,Music:5,Baby:4},'Buoyant Tadpole Fuzzy Bubble Frosty Bucko Exhausted Commander Looker Bomber Stubborn Cool Bumble Basic Bear Tabby Gummy Festive','На рисунке для группы 14 Ninja, одна Frosty и три пустые соты. В тексте авторы также советуют пропорцию 2 к 1. Для неё открой вариант на 50 сот.'])
+pathBlue[3][3].push(['Honeyday',{Buoyant:16,Tadpole:8,Diamond:12,Music:3},'Ninja Bubble Bumble Bucko Exhausted Bear Puppy Festive Digital Tabby Gummy','На Honeyday удвоенная пыльца позволяет взять 12 Diamond. На схеме авторы оставили Tabby. Если шары не наполняются, попробуй Gifted Basic вместо неё.'])
+let lastColor
 function render(){
  const red=location.hash==='#guides-red',d=pages[+red]
  const path=red?pathRed:pathBlue,topics=red?redTopics:blueTopics
  const [short,title,lead,variants,steps,tip]=path[stage]
- const [label,core,extras,note]=variants[variant],all={...core,...Object.fromEntries(extras.split(' ').filter(Boolean).map(n=>[n,1]))}
+ const [label,core,,note]=variants[variant],layout=guideHive(red,stage,variant)
+ const all={}
+ for(const v of layout)if(v)all[v.b]=(all[v.b]||0)+1
+ const adapted=red?(stage===2&&variant===1||stage===3&&variant===0):stage===0&&variant===2
  const size=Object.values(all).reduce((a,b)=>a+b),count=n=>hive.filter(v=>v?.b===n).length
  const have=Object.keys(all).reduce((a,n)=>a+Math.min(count(n),all[n]),0)
  const list=rows=>rows.map(([t,p],i)=>`<div class="gbStep"><i>${i+1}</i><div><h3>${t}</h3><p>${p}</p></div></div>`).join('')
@@ -1523,7 +1577,14 @@ function render(){
  <section class="gbPath"><div class="gbRoad">${path.map(([n],i)=>`<button aria-pressed="${stage===i}"><small>0${i+1}</small>${n}</button>`).join('')}</div>
  <h2>${title}</h2><p>${lead}</p><button class="gbJump">Справочник и чек-лист ↓</button></section>
  <div class="gbGrid"><div><section><h2>Состав улья</h2><div class="gbSwitch">${variants.map(([s],i)=>`<button aria-pressed="${i===variant}">${s}</button>`).join('')}</div>
- <div class="gbCore">${Object.entries(core).map(([b,n])=>`<div>${icon(b)}<strong>×${n}</strong>${b}</div>`).join('')}</div>
+ <div class="gbLayout"><div class="gbHoney"><svg viewBox="-18 -247 120 263" role="img" aria-label="Расстановка · ${label}">${layout.map((v,i)=>{const [x,y]=xy(i);return `<g transform="translate(${x*21} ${-y*14*H})"><title>Сота ${i+1} · ${v?(v.g?'★ ':'')+v.b:'Пусто'}</title>${cellArt(v)}${ornaments(v)}</g>`}).join('')}</svg></div>
+ <div><h3>${size}/50 сот · ${layout.filter(v=>v?.g).length} ★</h3>
+ <small>${adapted?'Вариант по рекомендациям авторов':'Позиции по рисунку из гайда'}</small>
+ <button class="gbUse">В конструктор →</button>
+ <small>Заменит текущий улей. Вернуть его можно кнопкой ↶.</small>
+ <div class="gbKinds">${Object.entries(all).sort((a,b)=>b[1]-a[1]).map(([b,n])=>`<span>${icon(b)}${b} ×${n}</span>`).join('')}</div></div></div>
+ <small>★ Gifted — ориентир для этапа. Предметы и мутации подбери отдельно.</small>
+ 
  <p>${note}</p>
  <details><summary>Весь состав · Сравнить с моим ульем · ${have} из ${size} совпало</summary>
  <p>${size===50?'Все 50 сот':'Только основа, ' + size + ' из 50 сот, свободно ' + (50-size)} · По видам пчёл, без учёта Gifted, мутаций и предметов. Твой улей не изменится.</p>
@@ -1539,6 +1600,10 @@ function render(){
  ${topics.map(([name,rows])=>`<details><summary>${name}</summary>${list(rows)}</details>`).join('')}
  </section>
  <div class="gbTop"><a href="#builder">← К конструктору</a><a href="https://docs.google.com/document/d/${d.source}/edit" target="_blank" rel="noopener">Источник · ${d.credit} ↗</a></div>`
+ book.querySelector('.gbUse').onclick=()=>{
+  importHive(layout)
+  location.hash='builder'
+ }
  const select=q=>book.querySelectorAll(q)
  const key='boost-list-'+(+red),boxes=[...select('.gbPack input')],saved=read(key,[])
  function refresh(){
@@ -1566,12 +1631,13 @@ function route(){
   else item.removeAttribute('aria-current')
  }
  book.hidden=!show;builder.hidden=show
- if(show){stage=0;variant=0;render();window.scrollTo(0,0)}
+ if(show){if(lastColor!==location.hash){stage=0;variant=0}lastColor=location.hash;render();window.scrollTo(0,0)}
  else if(['#builder','#catalog'].includes(location.hash))$(location.hash.slice(1))?.scrollIntoView()
 }
 window.addEventListener('hashchange',route)
 route()
 })();
+
 
 
 
