@@ -254,11 +254,11 @@ header nav .brandHome{display:flex;align-items:center;gap:8px;font:italic bold 2
  <p>Покажи улей, проверь распознанных пчёл и ответь на вопросы. Помощник сопоставит состав с гайдами и предложит, что оставить, переставить или заменить.</p></header>
 <section id="hiveQuestions" class="ahBox qHive" aria-labelledby="hqTitle">
  <h2 id="hqTitle">Спроси по гайдам</h2>
- <p>Пиши как обычно, сравнивай варианты и уточняй следом: «а если 700 тикетов и Tabby уже Gifted?». Помощник ищет конкретный ответ в гайдах и опирается на подтверждённых пчёл.</p>
+ <p>Пиши своими словами: «у меня стар печенька, на кого потратить?» или «если Tabby уже Gifted, кого дальше?». Помощник сопоставит вопрос с гайдами и учтёт то, что ты уже рассказал про улей.</p>
  <form id="hqForm">
   <label for="hqInput">Твой вопрос</label>
   <div class="hqAsk"><textarea id="hqInput" required maxlength="400" rows="2" placeholder="Например: у меня 720 тикетов, есть Tabby. На что копить?"></textarea><button type="submit" class="primary">Спросить</button></div>
-  <div class="ahActions" id="hqExamples" aria-label="Примеры вопросов"><button type="button">Куда потратить тикеты?</button><button type="button">Кого сделать Gifted?</button><button type="button">Как фармить Glue?</button><button type="button">Какую SSA брать?</button></div>
+  <div class="ahActions" id="hqExamples" aria-label="Примеры вопросов"><button type="button">Куда потратить тикеты?</button><button type="button">Кому дать стар печеньку?</button><button type="button">Как фармить Glue?</button><button type="button">Какую SSA брать?</button></div>
   <details><summary>Уточнить ресурсы и стадию</summary><div class="ahInputs">
    <label>Тикетов в запасе<input id="hqTickets" type="number" min="0" max="9999999" step="1" inputmode="numeric" placeholder="Не знаю"></label>
    <label>Star Treat<select id="hqTreat"><option value="">Не знаю</option><option value="yes">Есть</option><option value="no">Нет</option></select></label>
@@ -2476,6 +2476,7 @@ board();panel();gallery()
  const costText=(n,c,name)=>n===null?'Цена '+name+': '+c+' тикетов.':n<c?'На '+name+' не хватает '+(c-n)+' тикетов.':'На '+name+' уже хватает; останется '+(n-c)+' тикетов.';
  const named={
   Tabby:/\btabby\b|табби|тэбби|таб(и|у)|т[еэ]б(и|у)/,Photon:/photon|фотон/,Bear:/bear bee|бир би|медвед\S*.{0,6}пчел/,
+  Windy:/\bwindy\b/,Puppy:/\bpuppy\b/,Festive:/\bfestive\b/,Cobalt:/\bcobalt\b/,Crimson:/\bcrimson\b/,
   Gummy:/gummy(?! star)|гамми|гумми/,Vicious:/vicious|вишес|вишиус|вишез/,Digital:/digital|диджитал/,
   Tadpole:/tadpole|тадпол/,Buoyant:/buoyant|буян|буой/,Precise:/precise|пресай|прецай/,Spicy:/spicy|спайси/,Vector:/vector|вектор/
  };
@@ -2483,20 +2484,32 @@ board();panel();gallery()
   const t=qnorm(q),fallback=roster.some(x=>x.verified)?currentHive():hive;
   const seen=new Set(fallback.filter(Boolean).map(x=>x.b)),gifted=new Set(fallback.filter(x=>x?.g).map(x=>x.b)),unknown=new Set(fallback.filter(x=>x?.starUnknown).map(x=>x.b));
   const hasAll=roster.length>0&&roster.every(x=>x.verified);
+  const absent=new Set();
   for(const [name,rx] of Object.entries(named)){
-   for(const found of t.matchAll(new RegExp(rx.source,'g'))){const word=found.index;
-   const nearby=t.slice(Math.max(word-33,0),word);
-   if(/(?:нет|без|no)\s+(?:(?:пчел\w*|еще)\s+)?$/.test(nearby)){seen.delete(name);gifted.delete(name);}
-   else if(/(?:есть|имею|у меня|купил|в улье|have|got)\s+(?:gifted\s+|гифтед\s+|одаренн\S*\s+)?$/.test(nearby)||/^(?:tabby|photon|gummy|vicious|digital|bear bee|tadpole|buoyant|precise|spicy|vector)\s+(?:уже\s+)?(?:есть|куплен|gifted)/.test(t.slice(word)))seen.add(name);
-   if(seen.has(name)&&(/(?:gifted|гифтед|одаренн\S*)\s*$/.test(nearby)||/^(?:tabby|photon|gummy|vicious|digital|bear bee|tadpole|buoyant|precise|spicy|vector)\s+(?:уже\s+)?gifted/.test(t.slice(word)))){gifted.add(name);unknown.delete(name);}}
+   for(const hit of t.matchAll(new RegExp(rx.source,'g'))){
+    const from=t.slice(0,hit.index).split(/[,;.!?]/).at(-1).slice(-45);
+    const after=t.slice(hit.index+hit[0].length).split(/[,;.!?]|\s+(?:а|но|и|или|а также)\s+/).shift().trim();
+    const before=from.replace(/^.*\s(?:а|но|и|или)\s+/,'');
+    const add=()=>{seen.add(name);absent.delete(name);};
+    if(/(?:нет|без|no|не купил\S*|не имею)\s+(?:(?:пчел\w*|еще)\s+)?$/.test(before)||/^(?:bee\s+)?(?:у меня\s+)?(?:пока\s+|еще\s+)?нет(?:\s|$)/.test(after)){
+      seen.delete(name);gifted.delete(name);unknown.delete(name);absent.add(name);continue;
+    }
+    const normal=/(?:есть|у меня|имею)\s+(?:обычн\S*|не gifted)\s*$/.test(before)||/^(?:bee\s+)?(?:уже\s+|еще\s+|пока\s+)?(?:обычн\S*|не gifted|без звезд\S*)(?:\s|$)/.test(after);
+    const paid=/(?:есть|имею|у меня|купил\S*|в улье|have|got)\s+(?:(?:уже\s+)?(?:gifted\s+)?)?$/.test(before)||/^(?:bee\s+)?(?:уже\s+)?(?:есть|куплен\S*)(?:\s|$)/.test(after);
+    const star=/(?:gifted)\s*$/.test(before)&&paid||/^(?:bee\s+)?(?:уже\s+)?gifted(?:\s|$)/.test(after)&&!/(?:если|сделать|стоит ли|как)\s*$/.test(before);
+    if(normal){add();gifted.delete(name);unknown.delete(name);}
+    else if(star){add();gifted.add(name);unknown.delete(name);}
+    else if(paid){add();}
+   }
   }
   const textNum=[...t.matchAll(/(?:^|\s)(\d{1,7}(?:[ \u00a0]\d{3})?)\s*(?:тикет|билет|tickets?)/g)].at(-1)||[...t.matchAll(/(?:^|\s)(?:у меня|есть|в запасе)\s*(\d{1,7})(?:$|[.,!;]|\s+и\s)/g)].at(-1);
   const typed=qa('Tickets').value;
   const tickets=textNum?Number(textNum[1].replace(/\s/g,'')):typed===''?null:Number(typed);
   const goal=/син\S*\s+(?:хайв|улей)|blue hive/.test(t)?'blue':/красн\S*\s+(?:хайв|улей)|red hive/.test(t)?'red':/бел\S*\s+(?:хайв|улей)|white hive/.test(t)?'white':qa('Color').value||el('Goal').value;
   const stage=/до ssa|до сса|нет ssa|без ssa/.test(t)?'early':qa('Stage').value||(el('Ssa').value==='none'?'':'mid');
-  const treat=/нет star treat|нет стар трит|без star treat/.test(t)?'no':/есть star treat|есть стар трит/.test(t)?'yes':qa('Treat').value;
-  return {t,seen,gifted,unknown,hasAll,tickets,goal,stage,treat,slots:options()};
+  const treatEvent=[...t.matchAll(/(?:нет|без)\s+(?:больше\s+)?star treat|star treat\s+(?:пока\s+)?нет|(?:есть|получил\S*|выпал\S*|у меня|купил\S*|нашел\S*)\s+(?:\d+\s+)?star treat|star treat\s+(?:уже\s+)?есть/g)].at(-1);
+  const treat=treatEvent?(/(?:нет|без)/.test(treatEvent[0])?'no':'yes'):qa('Treat').value;
+  return {t,seen,gifted,unknown,absent,hasAll,tickets,goal,stage,treat,slots:options()};
  }
  function dd(title,steps,links,ask=''){return {title,steps,links,ask};}
  function tickets(c){
@@ -2575,7 +2588,14 @@ board();panel();gallery()
  // Normalize actual player phrasing before routing; keep original text for display.
  const aliases=[
   [/\b(?:тикети|тикетики)\b/g,'тикеты'],[/тикетик\S*|текет\S*|тик[эи]т\S*/g,'тикеты'],
+  [/(^|[^а-яa-z])(?:стар[\s-]?(?:печен\S*|пичен\S*|cookie\b|лаком\S*)|звездн\S*\s+(?:печен\S*|лаком\S*|трит\S*)|star[\s-]?(?:tr[ea]{1,3}t+s?\b|cookie\b)|(?:печен\S*|лаком\S*)\s+(?:со звезд\S*|для gifted))(?=$|[^а-яa-z])/g,'$1star treat'],
+  [/(?:стар[ -]?эгг?\S*|звездн\S*\s+яйц\S*)/g,'star egg'],
+  [/(?:стар[ -]?желе|стар[ -]?джел\S*|звездн\S*\s+желе)/g,'star jelly'],
   [/стартрит\S*|стар[ -]?трит\S*|стар[ -]?трет\S*|звездн\S* угощ\S*/g,'star treat'],
+  [/(^|[^а-я])(?:ветрен\S*\s+пчел\S*|винди)(?=$|[^а-я])/g,'$1windy'],
+  [/(^|[^а-я])(?:щенок|паппи)(?=$|[^а-я])/g,'$1puppy'],
+  [/(^|[^а-я])(?:фестив\S*|кобальт\S*|кримсон\S*)(?=$|[^а-я])/g,s=>s.replace(/фестив\S*/,'festive').replace(/кобальт\S*/,'cobalt').replace(/кримсон\S*/,'crimson')],
+  [/миф(?:ик|ическ)\S*/g,'мифик'],
   [/таб[бп]?[иы]|тэбби|табку|кот(?:а|ика|ик)\b/g,'tabby'],
   [/ф[ао]тон\S*/g,'photon'],[/г[ау]мм[ие]\S*/g,'gummy'],[/бир[ -]?би|б[еэ]ар[ -]?би/g,'bear bee'],[/виш[еи][зс]\S*/g,'vicious'],[/д[ие]джитал\S*/g,'digital'],
   [/т[аэ]дп[оу]л\S*|головастик\S*/g,'tadpole'],[/б[уо](?:й?янт|ойант|уянт)\S*/g,'buoyant'],[/пр[ие]с[аэ]й[сз]\S*/g,'precise'],[/спайс\S*/g,'spicy'],[/вектор\S*/g,'vector'],
@@ -2592,7 +2612,7 @@ board();panel();gallery()
  function clean(raw){
   let s=qnorm(raw).replace(/ё/g,'е').replace(/([a-z0-9])[-–]([а-яa-z])/g,'$1 $2');
   for(const [rx,to] of aliases)s=s.replace(rx,to);
-  return s.replace(/\s+/g,' ').trim();
+  return s.replace(/(^|[^а-яa-z])(?:ей|его|ее)\s+(?:уже\s+)?(?:сделал\S*\s+)?gifted(?=$|[^а-яa-z])/g,'$1уже gifted').replace(/\s+/g,' ').trim();
  }
  function entities(raw){
   return Object.entries(named).filter(([,rx])=>rx.test(raw)).map(([b])=>b);
@@ -2614,8 +2634,12 @@ board();panel();gallery()
   const res=resources.filter(([p])=>p.test(q));const bees=entities(q),combo=/\bhc\s*\d{3}\b/.test(q);
   const a=[];
   if(combo||namedCombo(q).length)a.push('combo');
-  if(ticketsWords.test(q)&&(!how.test(q)||buy.test(q)))a.push('tickets');
-  if(giftWords.test(q)&&!(how.test(q)&&/star treat/.test(q)&&!bees.length&&!/кого|кому|какую/.test(q)))a.push('gift');
+  const treat=/\bstar treat\b/.test(q), pick=/кого|кому|какую|на кого|кормить|в кого|отдать|скормить|одар|gift to|who should/.test(q);
+  const acquisition=treat&&/(?:как|где)\s+(?:еще\s+|быстр\S*\s+)*(?:получ|куп|дост|взя|най|брат|выби|фарм)|сколько\s+стоит|\b(?:where|how)\s+(?:can|do|to)\b.{0,30}\b(?:get|buy|earn|find)\b/.test(q);
+  const meaning=treat&&/что (?:это|такое|делает|дает)|зачем|what (?:is|does)/.test(q);
+  if(ticketsWords.test(q)&&!acquisition&&(!how.test(q)||buy.test(q))&&(!treat||!pick))a.push('tickets');
+  if(acquisition||meaning)a.push('treat');
+  if(treat&&!acquisition&&!meaning||giftWords.test(q)&&!treat||pick&&/пчел|печен|лаком/.test(q)||bees.length>=2&&/одар|загифт|звезд/.test(q))a.push('gift');
   if(how.test(q)&&res.length||res.some(([,n])=>n!=='Tickets')||how.test(q)&&ticketsWords.test(q)||/ресурс|фарм|loot|крафт/.test(q)&&!knowledge.test(q))a.push('farm');
   if(!a.length&&/star treat/.test(q)&&how.test(q))a.push('treat');
   if(!a.length&&bees.length>=2&&comparison.test(q))a.push('compare');
@@ -2632,6 +2656,14 @@ board();panel();gallery()
    const stem=/[а-я]/.test(t)&&t.length>=5?t.replace(/(иями|ями|ыми|ами|ого|ому|ыми|ими|ения|ению|ка|ки|ок|ая|ое|ые|ий|ый|ой|ом|ое|ую|ые|ах|ям|ов|ей|ам|ем|ия|а|я|ы|и|у|е)$/,''):t;
    if(stem.length>=3&&!result.includes(stem))result.push(stem);
   }
+  const concepts=[
+   [/рюкзак.{0,28}(?:забива|перепол|полн)|(?:постоянно|быстро).{0,8}фулл.{0,8}сумк/,'вместимость конверсия'],
+   [/долго.{0,18}(?:разгружа|стою.{0,5}у.{0,5}уль)|(?:на|у) улья.{0,20}(?:долго|разгруж)/,'конверсия'],
+   [/мало.{0,9}(?:урона|дамага)|не.{0,7}уби.{0,25}(?:краб|босс)/,'атака rage focus'],
+   [/баф.{0,25}(?:пропада|не держ)|жетон.{0,15}редко/,'токены focus melody'],
+   [/горш(?:ок|ки|ков)|плантер\S*/,'плентеры'],
+  ];
+  for(const [rx,match] of concepts)if(rx.test(clean(s)))for(const t of match.split(' '))if(!result.includes(t))result.push(t);
   return result;
  }
  const stageWeight={early:0,mid:1,late:2};
@@ -2738,13 +2770,17 @@ board();panel();gallery()
   }
   return result;
  }
- let memory={facts:'',topic:[],q:''};
+ let memory={facts:'',topic:[],q:'',giftTarget:'',recipient:''};
  function updateProfile(raw){
-  // Save only brief, explicit player facts and corrections, not prior questions.
-  const chunks=raw.split(/[;\n.!?]+/).filter(s=>s.trim());
-  const facts=chunks.filter(s=>/(?:^|\s)(?:у меня|уже есть|есть|сейчас|в запасе|тикетов\s*\d|мой улей|коплю|нет)\b/i.test(s)||
-              /(?:^|\s)(?:у меня|уже есть|есть|сейчас|в запасе|мой улей|коплю|нет)(?:\s|$)/i.test(s));
-  if(facts.length)memory.facts=(memory.facts+'; '+facts.join('; ')).slice(-600);
+  // Keep facts scoped to this page session. Hypothetical comparisons aren't inventory updates.
+  const chunks=raw.split(/[;,\n.!?]+/).map(s=>s.trim()).filter(Boolean);
+  const facts=chunks.filter(s=>{
+   if(/^(?:а )?(?:если|что если|стоит ли|можно ли)|сколько|кого|кому|куда|какую|что (?:делать|купить|брать)|где |как |(?:^|\s)или(?:\s|$)/.test(s))return false;
+   return /^(?:(?:а )?у меня|уже есть|есть|сейчас|в запасе|мой улей|коплю|нет)(?:\s|$)/.test(s)
+       ||/\b\d+\s*(?:тикет|билет|tickets?|пчел|сот)/.test(s)
+       ||entities(s).length===1&&/(?:^|\s)(?:gifted|обычн\S*|нет|купил\S*|есть)(?:\s|$)/.test(s);
+  });
+  if(facts.length)memory.facts=(memory.facts+'; '+facts.join('; ')).slice(-900);
  }
  // Progression answers synthesize the cited creator guides. Game requirements and creator preferences are kept separate.
  const pv=(id,n,label)=>['https://youtu.be/'+id+'?t='+n,label];
@@ -2886,7 +2922,89 @@ board();panel();gallery()
      progressKind.blue.test(p.t)&&/переход|после|что делать|следующ/.test(p.t)))a.push(trackPlan(p));
   return a;
  }
+ // Resolve candidates from player facts and goals, not from the order names appear in a question.
+ const eventPriorities={
+  Tabby:[100,'Усиливает критический урон всего улья; хороший первый выбор для фарма любого цвета.'],
+  Bear:[87,'Даёт пыльцу всему улью и полезна вне зависимости от цвета.'],
+  Photon:[75,'Мгновенная конверсия помогает, если рюкзак быстро забивается.'],
+  Gummy:[65,'Хороший выбор, когда тебе важен Goo для квестов или белого улья.'],
+  Vicious:[61,'Выигрывает, когда тебе важны боссы и испытания, а не только мёд.'],
+  Digital:[59,'Имеет смысл для развитого улья, особенно когда уже прокачаны Drives.'],
+  Windy:[55,'Полезна для белого фарма и сбора токенов через Tornado.'],
+  Festive:[54,'Даёт бонусы через Festive Gift; оцени отдачу на своём маршруте.'],
+  Cobalt:[51,'Ситуативный вариант под синий улей.'],
+  Crimson:[51,'Ситуативный вариант под красный улей.'],
+  Puppy:[46,'Имеет смысл перед дорогой прокачкой, если собираешься кормить пчёл Treats.']
+ };
+ const giftGoal=q=>/босс|урон|атак|damage|boss/.test(q)?'attack':/рюкзак|конверси|bag/.test(q)?'bag':/goo|жвачк|слиз/.test(q)?'goo':/уровн|прокачS*|level/.test(q)?'level':'';
+ function bestGift(c,picks=[]){
+  const target=giftGoal(c.t),focus=target||c.giftTarget;
+  const rank=b=>{
+   const base=eventPriorities[b]?.[0]??(lookup[b]?.rarity==='Mythic'?30:10);
+   return base+(
+    b==='Vicious'&&(focus==='attack'||!focus&&c.goal==='attack')?54:
+    b==='Photon'&&focus==='bag'?30:
+    b==='Gummy'&&(focus==='goo'||c.goal==='white')?42:
+    b==='Windy'&&c.goal==='white'?29:
+    b==='Digital'&&c.stage==='late'&&/drives|драйв/.test(c.t)?48:
+    b==='Puppy'&&focus==='level'?62:
+    b==='Tadpole'&&c.goal==='blue'?15:
+    b==='Buoyant'&&c.goal==='blue'?10:
+    b==='Precise'&&c.goal==='red'?12:
+    b==='Vector'&&c.goal==='white'?12:0);
+  };
+  const relevant=picks.length?picks:Object.keys(eventPriorities);
+  const candidates=relevant.filter(b=>lookup[b]&&!c.gifted.has(b)&&!c.absent.has(b)&&(!c.hasAll||c.seen.has(b)));
+  const available=candidates.filter(b=>c.seen.has(b)).sort((a,b)=>rank(b)-rank(a));
+  const options=candidates.sort((a,b)=>rank(b)-rank(a));
+  const p=available[0]||(picks.length||!c.seen.size?options[0]:null);
+  const source=[pv(TIPS,17,'Zap PLAYER · Gifted Event'),GUIDE[c.goal]||GUIDE.mixed,[wiki+'gifted-bee/index.html','Как работает Gifted']];
+  const steps=[];
+  const excluded=[...new Set(picks.length?picks:[...c.gifted].filter(b=>b==='Tabby'||b==='Bear'))].filter(b=>c.gifted.has(b));
+  if(p){
+   const b=lookup[p],isEvent=b.rarity==='Event',known=c.seen.has(p)&&!c.unknown.has(p);
+   const detail=eventPriorities[p]?.[1]||(p==='Tadpole'&&c.goal==='blue'?'Добавляет источник Baby Love для синего улья.':(b.giftedBonus?'Gifted-бонус: '+b.giftedBonus+'.':'Проверь, нужен ли тебе её бонус.'));
+   if(c.treat==='no')steps.push('Если Star Treat пока нет, это приоритет на потом.');
+   steps.push(known?'Я бы выбрал '+p+'. '+detail:'Если '+p+' у тебя есть и ещё не Gifted, я бы выбрал её. '+detail);
+   if(known&&excluded.length===0)steps.push('Перед тратой проверь, что у '+p+' ещё нет звезды.');
+   if(excluded.length)steps.push(excluded.join(', ')+' уже Gifted. Не трать Star Treat повторно.');
+   const next=options.find(b=>b!==p&&lookup[b].rarity==='Event');
+   if(next&&(!known||picks.length>1))steps.push('Если '+p+' не подходит, следующий вариант из этого списка: '+next+'. '+eventPriorities[next][1]);
+   if(!isEvent)steps.push('Но если у тебя ещё есть важная обычная Event-пчела, лучше оставить Star Treat ей. Эту пчелу можно сделать Gifted любимой едой, хотя шанс не гарантирован.');
+  }else if(picks.length){
+   if(excluded.length)steps.push(excluded.join(', ')+' уже Gifted. Повторно тратить лакомство смысла нет.');
+   steps.push('Из перечисленных пока нет подтверждённого подходящего получателя. Сохрани Star Treat, пока не найдёшь обычную пчелу с нужным бонусом.');
+  }else{
+   if(c.gifted.has('Tabby'))steps.push('Gifted Tabby уже закрыта. Я бы проверил обычных Bear, Photon и Gummy перед тратой.');
+   else if(c.absent.has('Tabby'))steps.push('Tabby у тебя нет. Если расход не срочный, можно подождать её; если нужна польза сейчас, проверь обычных Bear, Photon и Gummy.');
+   else steps.push('Если у тебя есть обычная Tabby, это мой первый выбор. Если она Gifted или её нет, ответ зависит от остальных Event.');
+  }
+  steps.push('Star Treat гарантирует Gifted выбранной пчеле. Обычно его берегут для Event: любимая еда на них не работает.');
+  if(c.goal==='blue'&&!picks.length)steps.push('Для синего улья после ключевых Event: Tadpole → Buoyant. Сначала добейся стабильного Baby Love.');
+  const ask=p&&c.seen.has(p)&&!c.unknown.has(p)?'':'Какие Event-пчёлы у тебя есть и кто из них уже Gifted? Например: «Tabby уже Gifted, Photon обычная».';
+  return {...dd(picks.length>1?picks.slice(0,4).join(' или ')+'?':'Кому дать Star Treat',steps,source,ask),recipient:p};
+ }
+
  window.hiveGuideNotes.push(...routeNotes.map(([t,d,src,color,g])=>[t,d,src[0],color,g]));
+
+ function diagnose(c){
+  if(/(?:откуда|где|скачать|купить).{0,14}(?:макрос|скрипт)|не открывается сайт/.test(c.t))return [];
+  const query=c.t;
+  const bag=/(?:сумк|рюкзак|портфел).{0,37}(?:забива|перепол|быстро полн|мгновенно полн|не вмещ)|(?:забива|перепол|(?:быстро|постоянно) полн).{0,25}(?:рюкзак|сумк)|overfill/i.test(query);
+  const conversion=/(?:долго|вечность).{0,28}(?:разгружа|конвер|у улья)|(?:не успеваю|медленн).{0,16}(?:разгружа|конверт)/.test(query);
+  const tokens=/(?:melody|focus|baby love|баф|бафф|бафы).{0,26}(?:слета|пропада|не держ|редко)|не держ.{0,14}(?:melody|focus|baby love|баф)/.test(query);
+  const out=[];
+  if(bag||conversion){
+   const opening=bag?(conversion?'Измерь два узких места отдельно: за сколько заполняешь сумку и сколько стоишь у улья.':'Сначала проверь, что именно тормозит фарм: быстрое заполнение сумки или долгое ожидание у улья.'):'Если долго стоишь у улья, сначала сравни Convert Rate, а не только вместимость.';
+   const next=c.goal==='blue'?'Для синего: сравни обычный фарм в одном поле и сделай замер с шарами. Если шары пустые, сначала подними стабильность токенов, не копируй Full-Diamond вслепую.':c.stage==='early'||c.goal==='mixed'?'Пока делаешь квесты, не меняй цвет ради сумки. Проверь рюкзак, мгновенную конверсию и насколько быстро собираешь жетоны.':'Проверь, чего не хватает именно твоему цвету: вместимости в поле или конверсии у улья. Не меняй амулет и состав одновременно.';
+   out.push(dd(bag?'Сумка быстро забивается':'Долго разгружаешься у улья',[opening,next,'Сравни две короткие сессии в одном поле без дорогого буста. Меняй один параметр, потом смотри на мёд в час.'],[GUIDE[c.goal]||GUIDE.mixed,...(c.goal==='blue'?[pv(MID,399,'DarkBlueMan · шары и Full-Diamond')]:[])]));
+  }
+  if(tokens)out.push(dd('Почему не держатся бафы',[
+    'Сначала проверь, появляются ли нужные жетоны и успеваешь ли ты их брать. Если жетонов не хватает, проверь пчёл и Beequips, которые их дают.',
+    c.goal==='blue'?'Сохраняй Music для Melody и источник Focus. Не убирай Baby Bee до стабильного Baby Love от Gifted Tadpole.':'На пробном фарме проверь Melody, Focus и Baby Love отдельно. Не переделывай весь улей, если проседает только один баф.'
+  ],[pv(TIPS,130,'Zap PLAYER · стабильный буст'),GUIDE[c.goal]||GUIDE.mixed]));
+  return out;
+ }
 
  function smartAnswer(raw){
   const q=clean(raw),incoming=smartDetect(q);
@@ -2895,24 +3013,32 @@ board();panel();gallery()
   const follow=!!memory.q&&startsFact&&factOnly;
   updateProfile(q);
   const fresh=follow&&memory.topic.includes('tickets')&&/^(?:у меня\s+)?\d{1,7}$/.test(q)?q+' тикетов':q;
-  const full=follow?memory.q+'; '+fresh:fresh;
-  const c=context((memory.facts+'; '+full).slice(-1000));
-  c.t=full;
+  const pronounQuestion=memory.topic.includes('gift')&&incoming.every(x=>x==='gift')&&/^(?:а\s+)?(?:если\s+|что\s+если\s+)?(?:она|он|ее|его|уже|тогда\s+(?:кому|кого))/.test(q);
+  const continued=follow||pronounQuestion;
+  const full=continued?memory.q+'; '+fresh:fresh;
+  const c=context((memory.facts+'; '+fresh).slice(-1200));
+  c.t=full;c.giftTarget=follow?memory.giftTarget:'';
   if(/blue hive/.test(full))c.goal='blue';if(/red hive/.test(full))c.goal='red';if(/white hive/.test(full))c.goal='white';
-  const chosen=follow&&memory.topic.length?memory.topic:incoming;
-  const paths=progressionAnswers(full,c);
+  const chosen=continued&&memory.topic.length?[...new Set([...memory.topic,...incoming])]:incoming;
+  const paths=[...progressionAnswers(full,c),...diagnose(c)];
   const entries=[...paths];
   for(const p of chosen){
    if(paths.length&&['guide','progress'].includes(p))continue;
    if(p==='combo')entries.push(...exactCombos(c));
    if(p==='tickets')entries.push(tickets(c));
    if(p==='gift'){
-    const picks=entities(q);
-    const cmp=giftCompare(c,picks);
-    entries.push(cmp&&comparison.test(q)?cmp:gift(c));
+    const beforeFacts=full.split(/(?:[.!?;]|,(?=\s*(?:у меня|есть|нет|уже)))/);
+    const intentChunk=beforeFacts.find(s=>/кого|кому|какую|отдать|скормить|\bvs\b|\sили\s|сравни/.test(s))||'';
+    const picked=entities(intentChunk);
+    const picks=comparison.test(intentChunk)&&picked.length>=2?picked:picked.length===1&&/(?:дать|кормить|gifted|одарить)|\b(?:кому|кого)\b/.test(intentChunk)&&!/(?:у меня|уже|есть)\s/.test(intentChunk)?picked:[];
+    if(pronounQuestion&&memory.recipient&&/gifted|со звезд/.test(q))c.gifted.add(memory.recipient);
+    const plan=bestGift(c,picks);
+    entries.push(plan);memory.recipient=plan.recipient||'';
    }
    if(p==='farm')entries.push(...resourcePlan(c));
-   if(p==='treat')entries.push(dd('Как получить Star Treat',['В Ticket Tent он стоит 1 000 тикетов. Ещё проверь награды своих цепочек квестов: часть квестов даёт Star Treat.'],[ITEMS]));
+   if(p==='treat')entries.push(/что (?:это|такое|делает|дает)|зачем|what (?:is|does)/.test(q)
+     ?dd('Что делает Star Treat',['Гарантированно делает выбранную пчелу Gifted. Это не Star Egg: новую пчелу не вылупляет.','Обычно его стоит беречь для Event-пчёл.'],[[wiki+'gifted-bee/index.html','Как работает Gifted']])
+     :dd('Как получить Star Treat',['В Ticket Tent он стоит 1 000 тикетов. Ещё проверь награды своих цепочек квестов: часть квестов даёт Star Treat.',...(c.tickets!==null?[costText(c.tickets,1000,'Star Treat')]:[])],[ITEMS]));
    if(p==='compare')entries.push(giftCompare(c,entities(q))||progression(c));
    if(p==='guide'){
     const isSpecific=/ssa|амулет|пассив|маск|be[e]?quip|драйв|scorching|pop star|gummy star|star saw|rbc|balloon|конверс|focus|melody|метк/.test(q);
@@ -2933,8 +3059,10 @@ board();panel();gallery()
      entries.push(dd(b.name+' · Gifted',[b.giftedBonus||'Проверь бонус на карточке пчелы.'],[['#builder','Справочник пчёл']]));
     }
   }
-  if(!entries.length)entries.push(clarify('Не нашёл точного ответа в гайдах','Уточни, какой предмет, пчелу или стадию имеешь в виду. Можешь написать по-русски или по-английски.',[GUIDE.mixed]));
-  if(chosen.length||paths.length){memory.topic=chosen;memory.q=full.slice(-450);}
+  if(!entries.length&&/(?:застрял|что делать|что дальше|с чего начат|как прогресс|как развив|next step|where to start|что качать)/.test(q))entries.push(progression(c));
+  if(!entries.length&&/(?:печен|лаком|угощ|отдать|скормить)/.test(q))entries.push(clarify('Ты про Star Treat?', 'Если речь о Star Treat: дай обычной Tabby, если она у тебя есть. Если Tabby уже Gifted, напиши, кто из Event ещё без звезды. Star Jelly и Gingerbread Bear работают по-другому.',[GUIDE.mixed]));
+  if(!entries.length)entries.push(clarify('Не нашёл точного ответа в гайдах','Напиши название предмета или пчелы как в игре, либо свою цель: например «быстрее закрывать квесты» или «перейти на синий».',[GUIDE.mixed]));
+  if(chosen.length||paths.length){memory.topic=chosen;memory.giftTarget=chosen.includes('gift')?(giftGoal(full)||memory.giftTarget):'';memory.q=(continued?memory.q:fresh).slice(0,400);}
   renderAnswer(entries.filter((x,i,a)=>a.findIndex(y=>y.title===x.title)===i).slice(0,6));
  }
 
@@ -2970,7 +3098,7 @@ board();panel();gallery()
  window.hiveAskFromBuilder=raw=>{
   const q=clean(raw),intent=smartDetect(q);
   const explicitBuild=/^(собери|подбери|создай|поставь|перестав|build|make|rearrange)|\b\d+\s+комбо/.test(q);
-  if(!explicitBuild&&(questionMark.test(q)&&intent.length||intent.includes('tickets')||intent.includes('gift')||intent.includes('farm')&&resources.some(([p])=>p.test(q)))){
+  if(!explicitBuild&&(questionMark.test(q)&&intent.length||intent.includes('tickets')||intent.includes('gift')||intent.includes('treat')||intent.includes('farm')&&resources.some(([p])=>p.test(q)))){
    openQuestions(raw);return true;
   }
   return false;
