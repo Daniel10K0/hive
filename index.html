@@ -243,7 +243,7 @@ header nav .brandHome{display:flex;align-items:center;gap:8px;font:italic bold 2
  <p>Покажи улей, проверь распознанных пчёл и ответь на вопросы. Помощник сопоставит состав с гайдами и предложит, что оставить, переставить или заменить.</p></header>
 <section id="hiveQuestions" class="ahBox qHive" aria-labelledby="hqTitle">
  <h2 id="hqTitle">Спроси по гайдам</h2>
- <p>Пиши как обычно. Помощник учитывает стадию игры и подтверждённых пчёл: если состав неизвестен, уточнит, а не будет гадать.</p>
+ <p>Пиши как обычно, сравнивай варианты и уточняй следом: «а если 700 тикетов и Tabby уже Gifted?». Помощник ищет конкретный ответ в гайдах и опирается на подтверждённых пчёл.</p>
  <form id="hqForm">
   <label for="hqInput">Твой вопрос</label>
   <div class="hqAsk"><textarea id="hqInput" required maxlength="400" rows="2" placeholder="Например: у меня 720 тикетов, есть Tabby. На что копить?"></textarea><button type="submit" class="primary">Спросить</button></div>
@@ -1705,6 +1705,7 @@ const random=[
  [[8,'Редкий шанс на любом поле. Выше в зоне 5 пчёл — Spider Field, Strawberry Field и Bamboo Field.'],[9,'На любом поле. Шанс варьируется от редкого до высокого.'],[10,'Очень редкий шанс на любом поле.']],
  [[2,'Редкий шанс на любом поле. Выше на синих полях — Blue Flower Field, Bamboo Field, Pine Tree Forest и Stump Field.'],[9,'Нечастый дроп на любом поле. Можно получить 1 или сразу 5 Swirled Wax.']]
 ]
+window.hivePlanterNotes=drops.flatMap((rows,k)=>rows.map(([i,field,n])=>({kind:names[k+11],planter:names[i],field,days:n?'7 дней':'30–36 дней'})));
 const img=i=>`<img alt="" src="${waxArt[i]}">`
 const day=d=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')
 const date=(v,n)=>{const d=new Date(v+'T12:00:00');d.setDate(d.getDate()+n);return d}
@@ -2036,6 +2037,8 @@ window.hiveGuideNotes=[
   const color=i?'red':'blue',url='#guides-'+color;
   return items.map(([t,d])=>[t,d,url,color,1]);
  }))
+,
+ ...pages.flatMap((g,i)=>[...(g.stages||[]),...(g.steps||[])].filter(x=>Array.isArray(x)&&typeof x[1]==='string').map(([t,d])=>[t,d,i?'#guides-red':'#guides-blue',i?'red':'blue'])),
 ].filter(x=>typeof x[0]==='string'&&typeof x[1]==='string');
 window.addEventListener('hashchange',route)
 route()
@@ -2470,13 +2473,13 @@ board();panel();gallery()
   const seen=new Set(fallback.filter(Boolean).map(x=>x.b)),gifted=new Set(fallback.filter(x=>x?.g).map(x=>x.b)),unknown=new Set(fallback.filter(x=>x?.starUnknown).map(x=>x.b));
   const hasAll=roster.length>0&&roster.every(x=>x.verified);
   for(const [name,rx] of Object.entries(named)){
-   const word=t.search(rx);if(word<0)continue;
+   for(const found of t.matchAll(new RegExp(rx.source,'g'))){const word=found.index;
    const nearby=t.slice(Math.max(word-33,0),word);
    if(/(?:нет|без|no)\s+(?:(?:пчел\w*|еще)\s+)?$/.test(nearby)){seen.delete(name);gifted.delete(name);}
-   else if(/(?:есть|имею|у меня|купил|в улье|have|got)\s+(?:gifted\s+|гифтед\s+|одаренн\S*\s+)?$/.test(nearby)||/\b(?:уже )?(?:есть|куплен)\b/.test(t.slice(word,word+18)))seen.add(name);
-   if(seen.has(name)&&/(?:gifted|гифтед|одаренн\S*)\s*$/.test(nearby)){gifted.add(name);unknown.delete(name);}
+   else if(/(?:есть|имею|у меня|купил|в улье|have|got)\s+(?:gifted\s+|гифтед\s+|одаренн\S*\s+)?$/.test(nearby)||/^(?:tabby|photon|gummy|vicious|digital|bear bee|tadpole|buoyant|precise|spicy|vector)\s+(?:уже\s+)?(?:есть|куплен|gifted)/.test(t.slice(word)))seen.add(name);
+   if(seen.has(name)&&(/(?:gifted|гифтед|одаренн\S*)\s*$/.test(nearby)||/^(?:tabby|photon|gummy|vicious|digital|bear bee|tadpole|buoyant|precise|spicy|vector)\s+(?:уже\s+)?gifted/.test(t.slice(word)))){gifted.add(name);unknown.delete(name);}}
   }
-  const textNum=t.match(/(?:^|\s)(\d{1,7}(?:[ \u00a0]\d{3})?)\s*(?:тикет|билет|tickets?)/)||t.match(/(?:^|\s)(?:у меня|есть|в запасе)\s*(\d{1,7})(?:$|[.,!])/);
+  const textNum=[...t.matchAll(/(?:^|\s)(\d{1,7}(?:[ \u00a0]\d{3})?)\s*(?:тикет|билет|tickets?)/g)].at(-1)||[...t.matchAll(/(?:^|\s)(?:у меня|есть|в запасе)\s*(\d{1,7})(?:$|[.,!;]|\s+и\s)/g)].at(-1);
   const typed=qa('Tickets').value;
   const tickets=textNum?Number(textNum[1].replace(/\s/g,'')):typed===''?null:Number(typed);
   const goal=/син\S*\s+(?:хайв|улей)|blue hive/.test(t)?'blue':/красн\S*\s+(?:хайв|улей)|red hive/.test(t)?'red':/бел\S*\s+(?:хайв|улей)|white hive/.test(t)?'white':qa('Color').value||el('Goal').value;
@@ -2558,24 +2561,229 @@ board();panel();gallery()
   ['Плентеры: воск','На странице плентеров выбирай нужный воск и поле, а затем проверяй условия роста.','#planters','mixed']
  ];
  window.hiveGuideNotes=(window.hiveGuideNotes||[]).concat(startup,guides.map(g=>[g[0],g[1],g[4]?'https://youtu.be/'+g[4]+'?t='+g[5]:GUIDE.mixed[0],/красн/i.test(g[0])?'red':/син/i.test(g[0])?'blue':/бел/i.test(g[0])?'white':'mixed']));
- function answer(raw){
-  const continuation=last.length&&/^(?:у меня|есть|нет|да|без|[\d])/i.test(raw.trim())&&!questionMark.test(qnorm(raw));
-  const text=continuation?(lastOriginal+'; '+raw).slice(-600):raw;const c=context(text);
-  let intents=detect(text,last);
-  const extra=guideMatches(c,text);
-  if(!intents.length&&!extra.length){renderAnswer([dd('Нужно чуть конкретнее',['Могу подсказать по тикетам, Gifted, фарму и крафту ресурсов, SSA, амулетам и переходу на другой улей.'],[GUIDE.mixed],'Что хочешь купить, одарить или нафармить?')]);return;}
-  last=intents;lastOriginal=text;
-  let answers=[];
-  for(const a of intents){
-   if(a==='tickets')answers.push(tickets(c));
-   if(a==='gift')answers.push(gift(c));
-   if(a==='farm')answers.push(...farm(c));
-   if(a==='gear')answers.push(equipment(c));
-   if(a==='progress')answers.push(progression(c));
-  }
-  const withNotes=intents.some(i=>i==='gear'||i==='progress')||!answers.length;
-  renderAnswer([...answers,...(withNotes?extra:[])].slice(0,6));
+ // Normalize actual player phrasing before routing; keep original text for display.
+ const aliases=[
+  [/\b(?:тикети|тикетики)\b/g,'тикеты'],[/тикетик\S*|текет\S*|тик[эи]т\S*/g,'тикеты'],
+  [/стартрит\S*|стар[ -]?трит\S*|стар[ -]?трет\S*|звездн\S* угощ\S*/g,'star treat'],
+  [/таб[бп]?[иы]|тэбби|табку|кот(?:а|ика|ик)\b/g,'tabby'],
+  [/ф[ао]тон\S*/g,'photon'],[/г[ау]мм[ие]\S*/g,'gummy'],[/бир[ -]?би|б[еэ]ар[ -]?би/g,'bear bee'],[/виш[еи][зс]\S*/g,'vicious'],[/д[ие]джитал\S*/g,'digital'],
+  [/т[аэ]дп[оу]л\S*|головастик\S*/g,'tadpole'],[/б[уо](?:й?янт|ойант|уянт)\S*/g,'buoyant'],[/пр[ие]с[аэ]й[сз]\S*/g,'precise'],[/спайс\S*/g,'spicy'],[/вектор\S*/g,'vector'],
+  [/даймонд(?:ов|ы|ами|а)?/g,'diamond'],[/дарк[ -]?с[кц]айт|дарк[ -]?скайт|темн\S* кос\S*/g,'dark scythe'],
+  [/поп[ -]?стар\S*/g,'pop star'],[/скорч\S* стар|ск[оу]рч\S*/g,'scorching star'],[/гамми star|gummy[ -]?стар|гаммистар/g,'gummy star'],
+  [/балун[ -]?блес\S*|баллун[ -]?бл[еэ]с\S*|балун[ -]?блессинг/g,'balloon blessing'],[/блюм\S*/g,'bloom'],
+  [/прокл[яе]т\S* воск\S*|каустик\S*|caustic[ -]?wax/g,'caustic wax'],[/свирл\S*|кручен\S* воск\S*|swirled?[ -]?wax/g,'swirled wax'],
+  [/пайн[ -]?три(?:[ -]?форест)?/g,'pine tree forest'],[/кокосов\S* пол\S*/g,'coconut field'],[/блю[ -]?флауэр/g,'blue flower'],[/ред[ -]?клэй|красн\S* глинян\S*/g,'red clay'],
+  [/гифт\S*|г[ие]фт[еэ]д\S*|одар[иеё]\S*|загифт\S*/g,'gifted'],[/\b(?:s\s*s\s*a)\b|суприм\S* амулет\S*/g,'ssa'],[/куды|куд[ао]/g,'куда'],
+  [/хани[ -]?дей/g,'honeyday'],[/р[еэ]д хайв|красн\S* (?:улей|улья|улье|хайв\S*)/g,'red hive'],[/блу хайв|син\S* (?:улей|улья|улье|хайв\S*)/g,'blue hive'],[/вайт хайв|бел\S* (?:улей|улья|улье|хайв\S*)/g,'white hive'],
+  [/нах[её]р|корочи|карочи|короче|плиз|пж|братиш\S*|бро(?=\s|$)/g,' '],
+  [/че\s+делать|чо\s+делать|что\s+делать/g,'что делать'],[/\bconvert speed\b|конверт\S* скор\S*/g,'convert rate']
+ ];
+ function clean(raw){
+  let s=qnorm(raw).replace(/ё/g,'е').replace(/([a-z0-9])[-–]([а-яa-z])/g,'$1 $2');
+  for(const [rx,to] of aliases)s=s.replace(rx,to);
+  return s.replace(/\s+/g,' ').trim();
  }
+ function entities(raw){
+  return Object.entries(named).filter(([,rx])=>rx.test(raw)).map(([b])=>b);
+ }
+ const comparison=/\bvs\b|(?:^|\s)или(?:\s|$)|лучше|вместо|между|сравни|чем отлич/;
+ const ticketsWords=/тикет|билет|\btickets?\b/;
+ const giftWords=/gifted|star treat|звезд\S*\s+(?:пчел|лаком)/;
+ const how=/как\s+(?:быстр\S*\s+)?(?:доб|фарм|нафарм|заработ|выбить|наб|получ|крафт|скрафт|сдел|дост)|где\s+(?:взят|най|дос|лов|пада|брать|выбить|пофармить)|что дает|из чего|сколько нужно|(?:^|\s)фарм(?:\s|$)|где фармить|\b(?:how to|where to|farm|recipe)\b/;
+ const buy=/куп|потрат|сли[вт]|отлож|копи|брать|потратить|обмен|влож|save up/;
+ const points=/сколько|количество|цена|стоим|хватит|докупить/;
+ const transition=/пере[йи]т|переход|меня\S* цвет|пересоб|с какого цвет|поменя\S* цвет|готов ли|рано ли/;
+ const knowledge=/стад|пассив|экипиров|бейдж|наклей|жетон|маск|амулет|инструмент|конверс|волна|буст|drives|balloon|tide popper|starp|star saw|red hive|blue hive|white hive|dark scythe|robo bear|rbc|focus|melody|пчел|улей/;
+ function namedCombo(q){
+  if(!/комбо|какие пчел|что дает|как (?:постав|собра)|(?:^|\s)combo(?:\s|$)/.test(q))return [];
+  const normalized=q.replace(/[^a-zа-я0-9 ]/g,' ').replace(/\s+/g,' ');
+  return C.filter(x=>x.name.length>=7&&normalized.includes(clean(x.name).replace(/[^a-zа-я0-9 ]/g,' ').replace(/\s+/g,' ').trim()));
+ }
+ function smartDetect(q,prior=[]){
+  const res=resources.filter(([p])=>p.test(q));const bees=entities(q),combo=/\bhc\s*\d{3}\b/.test(q);
+  const a=[];
+  if(combo||namedCombo(q).length)a.push('combo');
+  if(ticketsWords.test(q)&&(!how.test(q)||buy.test(q)))a.push('tickets');
+  if(giftWords.test(q)&&!(how.test(q)&&/star treat/.test(q)&&!bees.length&&!/кого|кому|какую/.test(q)))a.push('gift');
+  if(how.test(q)&&res.length||res.some(([,n])=>n!=='Tickets')||how.test(q)&&ticketsWords.test(q)||/ресурс|фарм|loot|крафт/.test(q)&&!knowledge.test(q))a.push('farm');
+  if(!a.length&&/star treat/.test(q)&&how.test(q))a.push('treat');
+  if(!a.length&&bees.length>=2&&comparison.test(q))a.push('compare');
+  if(!a.length&&(transition.test(q)||knowledge.test(q)||/pop star|scorching star|gummy star|diamond|precise/.test(q)))a.push('guide');
+  if(!a.length&&prior.length&&/^(есть|нет|у меня|да\s|неа|без |[\d]+|синий|красный|белый|а если|а что если)/.test(q))return prior;
+  return a;
+ }
+ const stopWords=new Set('а и с в у k про на по что это мое мой моя мне меня какие какой какого какой-то какую какой какого как когда где кому кого куда почему если хочу есть очень уже надо нужно могу можешь лучше самый первая потом сейчас пока сайт помоги подскажи please can the what where with about why which should and about hive вообще норм нормально типо типа скок много мало дальше после'.split(' '));
+ function terms(s){
+  const ps=clean(s).match(/[а-яa-z0-9]+/g)||[];
+  const result=[];
+  for(const t of ps){
+   if(t.length<3||stopWords.has(t))continue;
+   const stem=/[а-я]/.test(t)&&t.length>=5?t.replace(/(иями|ями|ыми|ами|ого|ому|ыми|ими|ения|ению|ка|ки|ок|ая|ое|ые|ий|ый|ой|ом|ое|ую|ые|ах|ям|ов|ей|ам|ем|ия|а|я|ы|и|у|е)$/,''):t;
+   if(stem.length>=3&&!result.includes(stem))result.push(stem);
+  }
+  return result;
+ }
+ const stageWeight={early:0,mid:1,late:2};
+ let indexed;
+ function infoIndex(){
+  if(indexed)return indexed;
+  const docs=(window.hiveGuideNotes||[]).filter(row=>row[0]&&row[1]&&!/архив/i.test(row[0])).map(row=>({row,head:terms(row[0]),body:terms(row[1]),phrase:clean(row[0])}));
+  const df=Object.create(null);
+  for(const d of docs)for(const t of new Set([...d.head,...d.body]))df[t]=(df[t]||0)+1;
+  return indexed={docs,df};
+ }
+ function retrieve(c,raw,limit=2){
+  const {docs,df}=infoIndex(),q=terms(raw),text=clean(raw);
+  if(!q.length)return [];
+  const weight=t=>Math.log(1+(docs.length-(df[t]||0)+.5)/((df[t]||0)+.5));
+  const colorInQuery=/blue hive|син\S*\s+цвет/.test(text)?'blue':/red hive|красн\S*\s+цвет/.test(text)?'red':/white hive|бел\S*\s+цвет/.test(text)?'white':null;
+  const stage=c.stage&&stageWeight[c.stage];
+  const rows=docs.map(d=>{
+   const [,body,url,color,docStage]=d.row;
+   if(colorInQuery&&['blue','red','white'].includes(color)&&color!==colorInQuery&&!(/или|vs|сравни/.test(text)))return null;
+   let match=0,score=0,headCount=0;
+   for(const t of q){
+    const same=(z)=>z===t||(t.length>=5&&z.length>=5&&(t.startsWith(z)||z.startsWith(t)));
+    let head=d.head.some(same),part=d.body.some(same);
+    if(head||part){match++;headCount+=Number(head);score+=weight(t)*(head?1.9:1);}
+   }
+   if(!match)return null;
+   const fullPhrase=d.phrase.length>=8&&text.includes(d.phrase);
+   if(fullPhrase)score+=5;
+   if(match>1)score+=1.2*match;
+   else if(q.length>1&&!headCount)score-=3.5;
+   if(color===c.goal)score+=.55;
+   if(Number.isFinite(stage)&&Number.isFinite(docStage)){
+    const level=docStage<=0?0:docStage<=2?1:2;
+    if(level>stage&&!/(?:позже|лейт|эндгейм|после перехода|планирую|в будущем|когда переходить)/.test(text))score-=2*(level-stage);
+   }
+   if(url==='#catalog'&&!(/ptr|тест|комбо|pattern/.test(text)))score-=2;
+   return {d,match,score,headCount};
+  }).filter(x=>x&&x.score>=4.5&&(x.match>1||x.headCount||q.length===1)).sort((a,b)=>b.score-a.score);
+  const saved=[];
+  for(const {d} of rows){
+   const [title,body,url]=d.row;
+   if(saved.some(x=>x.steps[0]===body||x.title===title))continue;
+   saved.push(dd(title,[body],[[url,'Открыть источник']]));
+   if(saved.length>=limit)break;
+  }
+  return saved;
+ }
+ const clarify=(name,question,links=[])=>dd(name,[],links,question);
+ function exactCombos(c){
+  const ids=[...new Set((c.t.match(/\bhc\s*\d{3}\b/g)||[]).map(x=>x.toUpperCase().replace(/\s/g,'')))];
+  return [...new Set([...ids,...namedCombo(c.t).map(x=>x.id)])].slice(0,4).map(id=>{
+   const x=C.find(y=>y.id===id);
+   if(!x)return clarify(id,'Такого ID нет в каталоге. Проверь номер или напиши название.',[GUIDE.white]);
+   const h=currentHive(),fit=h.some(Boolean)&&x.paths.some(p=>fits(h,x,p));
+   return dd(id+' · '+x.name,[x.effect,'Соты по схеме: '+desc(x)+'.',fit?'Это комбо уже найдено в подтверждённом составе.':'Нажми карточку в каталоге, чтобы посмотреть расположение. На основном сервере PTR-бонус не гарантирован.'],[GUIDE.white]);
+  });
+ }
+ function giftedState(c,b){return c.gifted.has(b)?'Gifted':c.unknown.has(b)?'Gifted не проверен':c.seen.has(b)?'обычная / Gifted не указан':'наличие не подтверждено';}
+ function giftCompare(c,picks){
+  if(picks.length<2)return null;
+  const a=picks[0],b=picks[1];
+  const A=lookup[a],Bz=lookup[b];if(!A||!Bz)return null;
+  let p;
+  if((a==='Tabby'||b==='Tabby')&&!c.gifted.has('Tabby')&&!/нет tabby|без tabby/.test(c.t))p='Tabby, если она у тебя есть и ещё не Gifted: её бонус к силе крита полезен разным цветам.';
+  else if((a==='Tadpole'||b==='Tadpole')&&c.goal==='blue')p='Tadpole, если не хватает Baby Love; после стабильного Baby Love сравни отдачу от Buoyant.';
+  else if((a==='Vicious'||b==='Vicious')&&c.goal==='attack')p='Vicious, если твоя задача сейчас — чаще проходить боссов. Для обычного фарма порядок может быть другим.';
+  else if((a==='Gummy'||b==='Gummy')&&c.goal==='white')p='Gummy для развитого белого улья, если основная цель — Goo. Если пока делаешь квесты, не привязывай решение к будущему цвету.';
+  else if(c.gifted.has(a)!==c.gifted.has(b))p=(c.gifted.has(a)?b:a)+': второй вариант уже Gifted, повторно тратить лакомство не надо.';
+  else p='Лучший вариант зависит от цели. Для Star Treat я сначала смотрю на Event-пчёл и на недостающий бонус в уже работающем улье.';
+  return dd(a+' или '+b+'?',[
+    'Я бы выбрал: '+p,a+' ('+giftedState(c,a)+'): '+(A.giftedBonus||'проверь бонус в конструкторе')+'.',
+    b+' ('+giftedState(c,b)+'): '+(Bz.giftedBonus||'проверь бонус в конструкторе')+'.'
+  ],[GUIDE[c.goal]||GUIDE.mixed,TABBY],!c.hasAll&&!c.seen.has(a)&&!c.seen.has(b)?'Кто из них у тебя уже есть и кто уже Gifted?':'');
+ }
+ function exactPlanter(c){
+  const kinds=['caustic wax','swirled wax'].filter(n=>c.t.includes(n));
+  if(!kinds.length||!window.hivePlanterNotes)return [];
+  return kinds.map(k=>{
+   const rows=window.hivePlanterNotes.filter(x=>x.kind.toLowerCase()===k);
+   const specificity=rows.filter(x=>c.t.includes(x.field.toLowerCase())||c.t.includes(x.planter.toLowerCase().replace(/ planter$/,'')));
+   const chosen=(specificity.length?specificity:rows).slice(0,4);
+   return dd(rows[0]?.kind||k,chosen.map(x=>x.planter+' → '+x.field+': 1 воск после полного роста, повтор через '+x.days+'.'),
+   [['#planters','Все пары в разделе «Плентеры»'],BL],
+    !specificity.length?'Какой плентер уже есть? Подберу подходящее поле.':'');
+  });
+ }
+ const recipes={
+  Glue:[[50,'Gumdrops'],[10,'Royal Jelly']],Gumdrops:[[3,'ананаса'],[3,'клубники'],[3,'черники']],
+  Enzymes:[[50,'ананасов'],[10,'Royal Jelly']],Oil:[[50,'семечек'],[10,'Royal Jelly']],
+  Glitter:[[25,'Moon Charms'],[1,'Magic Bean']],'Blue Extract':[[50,'черники'],[10,'Royal Jelly']],
+  'Red Extract':[[50,'клубники'],[10,'Royal Jelly']],'Tropical Drink':[[10,'кокосов'],[2,'Enzymes'],[2,'Oil']],
+  'Star Jelly':[[100,'Royal Jelly'],[3,'Glitter']]
+ };
+ function resourcePlan(c){
+  const wax=exactPlanter(c);
+  if(wax.length)return wax;
+  const result=farm(c);
+  if(result.length===1){
+   const n0=c.t.match(/(?:^|\D)(\d{1,5})(?=\s*(?:штук|clue|кле|glue|enzym|энзим|глит|glitter|экстр|extract|oil|масл|гамд|gumdrop|tropical|напит|star jelly))/);
+   const title=result[0].title.replace(/^Где брать /,'');
+   const n=n0?Number(n0[1]):0,p=recipes[title];
+   if(n>0&&n<=10000&&p)result[0].steps.unshift('На '+n+' '+title+' понадобится '+p.map(([m,r])=>(m*n).toLocaleString('ru-RU')+' '+r).join(' + ')+'.');
+  }
+  return result;
+ }
+ let memory={facts:'',topic:[],q:''};
+ function updateProfile(raw){
+  // Save only brief, explicit player facts and corrections, not prior questions.
+  const chunks=raw.split(/[;\n.!?]+/).filter(s=>s.trim());
+  const facts=chunks.filter(s=>/(?:^|\s)(?:у меня|уже есть|есть|сейчас|в запасе|тикетов\s*\d|мой улей|коплю|нет)\b/i.test(s)||
+              /(?:^|\s)(?:у меня|уже есть|есть|сейчас|в запасе|мой улей|коплю|нет)(?:\s|$)/i.test(s));
+  if(facts.length)memory.facts=(memory.facts+'; '+facts.join('; ')).slice(-600);
+ }
+ function smartAnswer(raw){
+  const q=clean(raw),incoming=smartDetect(q);
+  const factOnly=!/[?]|куда|кого|как|где|что |посовет|зачем|когда|сколько|стоит ли|\bhow\b/.test(q);
+  const startsFact=/^(?:у меня|есть|нет|да|без|[\d]|а если|а у меня|сейчас)/.test(q);
+  const follow=!!memory.q&&startsFact&&factOnly;
+  updateProfile(q);
+  const fresh=follow&&memory.topic.includes('tickets')&&/^(?:у меня\s+)?\d{1,7}$/.test(q)?q+' тикетов':q;
+  const full=follow?memory.q+'; '+fresh:fresh;
+  const c=context((memory.facts+'; '+full).slice(-1000));
+  c.t=full;
+  if(/blue hive/.test(full))c.goal='blue';if(/red hive/.test(full))c.goal='red';if(/white hive/.test(full))c.goal='white';
+  const chosen=follow&&memory.topic.length?memory.topic:incoming;
+  const entries=[];
+  for(const p of chosen){
+   if(p==='combo')entries.push(...exactCombos(c));
+   if(p==='tickets')entries.push(tickets(c));
+   if(p==='gift'){
+    const picks=entities(q);
+    const cmp=giftCompare(c,picks);
+    entries.push(cmp&&comparison.test(q)?cmp:gift(c));
+   }
+   if(p==='farm')entries.push(...resourcePlan(c));
+   if(p==='treat')entries.push(dd('Как получить Star Treat',['В Ticket Tent он стоит 1 000 тикетов. Ещё проверь награды своих цепочек квестов: часть квестов даёт Star Treat.'],[ITEMS]));
+   if(p==='compare')entries.push(giftCompare(c,entities(q))||progression(c));
+   if(p==='guide'){
+    const isSpecific=/ssa|амулет|пассив|маск|be[e]?quip|драйв|scorching|pop star|gummy star|star saw|rbc|balloon|конверс|focus|melody|метк/.test(q);
+    const source=retrieve(c,full,2);
+    if(transition.test(q)){
+      entries.push(equipment(c));
+      if(source.length)entries.push(source[0]);
+    }else if(source.length&&isSpecific)entries.push(...source);
+    else if(/ssa|амулет|пассив|маск/.test(q))entries.push(equipment(c));
+    else if(source.length)entries.push(...source);
+   }
+  }
+  if(!entries.length)entries.push(...retrieve(c,full));
+  if(!entries.length){
+    const found=entities(q);
+    if(found.length===1&&lookup[found[0]]&&/что дает|бонус|пассив|gifted/.test(q)){
+     const b=lookup[found[0]];
+     entries.push(dd(b.name+' · Gifted',[b.giftedBonus||'Проверь бонус на карточке пчелы.'],[['#builder','Справочник пчёл']]));
+    }
+  }
+  if(!entries.length)entries.push(clarify('Не нашёл точного ответа в гайдах','Уточни, какой предмет, пчелу или стадию имеешь в виду. Можешь написать по-русски или по-английски.',[GUIDE.mixed]));
+  if(chosen.length){memory.topic=chosen;memory.q=full.slice(-450);}
+  renderAnswer(entries.filter((x,i,a)=>a.findIndex(y=>y.title===x.title)===i).slice(0,6));
+ }
+
+ function answer(raw){smartAnswer(raw)}
  function renderAnswer(cards){
   const root=qa('Answer');root.replaceChildren();root.hidden=false;
   for(const block of cards){
@@ -2594,9 +2802,9 @@ board();panel();gallery()
  qa('Examples').onclick=e=>{const b=e.target.closest('button');if(!b)return;qa('Input').value=b.textContent;qa('Form').requestSubmit();};
  $('hqJump').onclick=()=>openQuestions('');
  window.hiveAskFromBuilder=raw=>{
-  const q=qnorm(raw),intent=detect(q);
+  const q=clean(raw),intent=smartDetect(q);
   const explicitBuild=/^(собери|подбери|создай|поставь|перестав|build|make|rearrange)|\b\d+\s+комбо/.test(q);
-  if(!explicitBuild&&(questionMark.test(q)&&intent.length||intent.includes('tickets')||intent.includes('farm')&&resources.some(([p])=>p.test(q)))){
+  if(!explicitBuild&&(questionMark.test(q)&&intent.length||intent.includes('tickets')||intent.includes('gift')||intent.includes('farm')&&resources.some(([p])=>p.test(q)))){
    openQuestions(raw);return true;
   }
   return false;
