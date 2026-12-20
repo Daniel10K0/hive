@@ -1635,6 +1635,8 @@ header nav .end{display:inline-flex}
 #notebook .alarmPanel label{display:flex;align-items:center;gap:8px;color:#d9ebe7;cursor:pointer;font-size:13px;margin:0}
 @media(max-width:550px){.alarmRow button{width:100%}.alarmRow svg{display:none}}
 
+#notebook #alarmInstall[hidden]{display:none}
+#alarmInstall a,#alarmMode{color:#8fe5cb}#alarmInstall ol{padding-left:20px;overflow-wrap:anywhere}
 
 </style>
 <header id="home"><nav aria-label="Основные разделы">
@@ -5151,10 +5153,14 @@ function createTimerAlerts(){
  let pending=new Map(),wake,scheduled,preview,blocked=false
  const ready=()=>ctx?.state==='running'
  const permission=()=>window.Notification?.permission
+ const extended=()=>document.documentElement.dataset.hiveExtension==='ready'
+ window.addEventListener('hive-extension',sync)
  function paint(){
   const panel=$n('.alarmPanel')
   if(!panel)return
   const on=prefs.enabled
+  $n('#alarmInstall').hidden=extended()
+  $n('#alarmMode').textContent=extended()?'Расширение подключено. Вкладку можно закрыть, оставь браузер запущенным.':'Без расширения оставь сайт открытым со звуком.'
   const toggle=$n('#alarmToggle')
   toggle.textContent=on?'Выключить оповещения':'Включить оповещения'
   toggle.setAttribute('aria-pressed',String(on))
@@ -5162,10 +5168,10 @@ function createTimerAlerts(){
   $n('#alarmLevel').textContent=prefs.volume+'%'
   all('[data-event-id]').forEach((input,i)=>input.checked=!prefs.off.includes(i))
   $n('#alarmCount').textContent=names.length-prefs.off.length+' из '+names.length
-  $n('#alarmRetry').hidden=!on||permission()!=='default'
+  $n('#alarmRetry').hidden=extended()||!on||permission()!=='default'
   $n('#alarmStatus').textContent=[
-   !on?'Оповещения выключены':prefs.off.length===names.length?'События не выбраны':!ready()?'Нажми «Проверить звук» для активации':owner?'Звук включён':'Звук в другой вкладке',
-   on?(blocked||!permission()?'Системные уведомления недоступны':permission()==='granted'?'Уведомления разрешены':permission()==='denied'?'Браузер блокирует уведомления':'Уведомления без разрешения недоступны'):'',
+   !on?'Оповещения выключены':prefs.off.length===names.length?'События не выбраны':extended()?'Звук включён · работает после закрытия вкладки':!ready()?'Нажми «Проверить звук» для активации':owner?'Звук включён':'Звук в другой вкладке',
+   on&&!extended()?(blocked||!permission()?'Системные уведомления недоступны':permission()==='granted'?'Уведомления разрешены':permission()==='denied'?'Браузер блокирует уведомления':'Уведомления без разрешения недоступны'):'',
    failed?'Браузер не запустил звук':''
   ].filter(Boolean).join(' · ')
  }
@@ -5200,13 +5206,13 @@ function createTimerAlerts(){
   }
  }
  function elect(){
-  if(!prefs.enabled||paused||!ready()){
+  if(extended()||!prefs.enabled||paused||!ready()){
    owner=false;release?.();release=null
   }else if(!owner&&!waiting){
    if(!navigator.locks){owner=true;return}
    waiting=true
    navigator.locks.request('hive-timer-audio',async()=>{
-    if(!paused&&ready()&&settings().enabled){
+    if(!extended()&&!paused&&ready()&&settings().enabled){
      owner=true
      await new Promise(resolve=>{release=resolve;sync()})
     }
@@ -5236,7 +5242,8 @@ function createTimerAlerts(){
   if(bus)bus.gain.value=prefs.volume/100
   paint()
   const now=Date.now(),times=local('timers',{}),next=new Map(),due=[]
-  if(prefs.enabled&&!paused){
+  if(!paused)window.dispatchEvent(new Event('hive-sync'))
+  if(prefs.enabled&&!paused&&!extended()){
    names.forEach((name,i)=>{
     if(prefs.off.includes(i))return
     const auto=i>=bossTimers.length,period=i===bossTimers.length?3600000:1800000,offset=period===1800000?900000:0
@@ -5268,11 +5275,15 @@ function createTimerAlerts(){
    <label>Громкость <input id="alarmVolume" type="range" min="1" max="100"><span id="alarmLevel"></span></label>
    </div>
    <details><summary>Выбрать события <span id="alarmCount"></span></summary><div class="alarmEvents">${names.map((n,i)=>`<label><input type="checkbox" data-event-id="${i}">${n}</label>`).join('')}</div></details>
-   Оставь сайт открытым со звуком. Mondo и Puffshroom работают по расписанию, остальные таймеры запускаются кнопками «Победил» и «Забрал». В спящем режиме сигнал может задержаться.
+   <details id="alarmInstall"><summary>После закрытия вкладки · Chrome и Edge</summary>
+   <p>Один раз установи расширение HiveLab на компьютере. Оно хранит таймеры локально и воспроизводит звук, пока браузер запущен.</p>
+   <a href="./HiveLab-Alerts.zip" download>↓ Скачать HiveLab Alerts (.zip)</a>
+   <ol><li>Распакуй архив в постоянную папку.</li><li>Открой chrome://extensions или edge://extensions и включи режим разработчика.</li><li>Нажми «Загрузить распакованное расширение» и выбери папку с manifest.json.</li><li>Обнови эту страницу, включи оповещения и дождись надписи «Расширение подключено».</li></ol></details>
+   <b id="alarmMode"></b> Mondo и Puffshroom работают по расписанию, остальные таймеры запускаются кнопками «Победил» и «Забрал». В спящем режиме сигнал может задержаться.
   </section>`)
   $n('#alarmToggle').onclick=()=>{
    prefs.enabled=!prefs.enabled
-   if(prefs.enabled){arm();ask()}else preview?.cancel()
+   if(prefs.enabled&&!extended()){arm();ask()}else preview?.cancel()
    update()
   }
   $n('#alarmRetry').onclick=ask
