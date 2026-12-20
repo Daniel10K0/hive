@@ -1599,6 +1599,21 @@ header nav .end{display:inline-flex}
  .nbBar select{max-width:105px;font-size:12px}
  .nbFields label:has([name=progress]),.nbFields label:has([name=bag]),.nbFields label:has([name=wallet]),.nbFields label:has([name=cash]){grid-column:1/-1}
 }
+#hqAnswer .qaCalc{padding:18px}
+#hqAnswer .qaCalc h2{color:#ffda8b;font-size:23px;margin:12px 0}
+#hqAnswer .qaCalc .nbBig{margin-top:12px}
+#hqAnswer .qaCalc h3,#hqAnswer .qaLesson h3,#hqAnswer .qaMore h3{display:flex;align-items:center;gap:8px}
+#hqAnswer .qaCalc .nbScroll{max-height:215px}
+#hqAnswer .qaActions{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-top:12px}
+#hqAnswer .qaRelated{margin-top:18px}
+#hqAnswer .qaMore summary{padding:8px 0}
+#hqAnswer .qaMore{border-top:1px solid #335354}
+#hqAnswer .qaCalc .nbStat{flex-wrap:wrap;gap:4px 10px}
+#hqAnswer .qaCalc .nbBig strong{font-size:clamp(18px,4.2vw,29px)}
+#autoHive #hqAnswer article{overflow-wrap:anywhere}
+#hqAnswer .refs{display:flex;gap:5px 12px}
+#hqAnswer .refs a{font-size:12px}
+@media(max-width:540px){#autoHive #hqAnswer .qaCalc{padding:12px}#hqAnswer .nbBig{padding:12px}#autoHive #hqExamples button:first-child{grid-column:1/-1}}
 
 </style>
 <header id="home"><nav aria-label="Основные разделы">
@@ -4612,7 +4627,11 @@ board();panel();gallery()
   renderAnswer(entries.filter((x,i,a)=>a.findIndex(y=>y.title===x.title)===i).slice(0,6));
  }
 
- function answer(raw){smartAnswer(raw)}
+ function answer(raw){
+  if(window.notebookAnswer?.(raw))return
+  smartAnswer(raw)
+  window.notebookExtra?.(raw)
+ }
  function renderAnswer(cards){
   const root=qa('Answer');root.replaceChildren();root.hidden=false;
   for(const block of cards){
@@ -4642,6 +4661,7 @@ board();panel();gallery()
  qa('Examples').onclick=e=>{const b=e.target.closest('button');if(!b)return;qa('Input').value=b.textContent;qa('Form').requestSubmit();};
  $('hqJump').onclick=()=>openQuestions('');
  window.hiveAskFromBuilder=raw=>{
+  if(window.notebookQuestion?.(raw)){openQuestions(raw);return true}
   const q=clean(raw),intent=smartDetect(q);
   const explicitBuild=/^(собери|подбери|создай|поставь|перестав|build|make|rearrange)|\b\d+\s+комбо/.test(q);
   if(!explicitBuild&&(questionMark.test(q)&&intent.length||intent.includes('tickets')||intent.includes('gift')||intent.includes('treat')||intent.includes('farm')&&resources.some(([p])=>p.test(q)))){
@@ -4847,7 +4867,7 @@ const probs=[['Royal Jelly · любой Mythic',1/25000],['Royal Jelly · лю�
 const bosses=[['King Beetle',7,2500,24],['Tunnel Bear',9,10000,48],['Coconut Crab',12,250000,36],['Stump Snail',6,30000000,96]]
 const starLevels=[['Bronze',5,25000000],['Silver',10,50000000],['Gold',20,250000000],['Diamond',30,1000000000],['Supreme',40,10000000000]]
 const ranges=[[1,3,1,6],[4,6,2,9],[7,9,3,12],[10,12,4,15]]
-let state={},tool
+let state={},tool,pendingLab=null
 const ceil=(a,b)=>(a+b-1n)/b
 const num=(id,label,d,min=0,max=1e12,step=1)=>`<label>${label}<input type="number" step="${step}" min="${min}" max="${max}" name="${id}" value="${state[id]??d}" required></label>`
 const pick=(id,label,arr,d=0)=>`<label>${label}<select name="${id}">${arr.map((t,i)=>`<option value="${i}" ${i===(state[id]??d)?'selected':''}>${t}</option>`).join('')}</select></label>`
@@ -4870,15 +4890,19 @@ function controls(){
  case 'craft':return craftControls()
  }
 }
-function result(v){
- switch(tool){
- case 'bond':{
+function bondCost(v){
  if(v.end<=v.start)throw Error('Цель должна быть выше текущего уровня.')
  const first=bonds[v.start+1]-bonds[v.start]
  if(BigInt(v.progress)>=first)throw Error('Прогресс должен быть меньше '+fmt(first)+' Bond. Проверь текущий уровень.')
  const delta=bonds[v.end]-bonds[v.start]-BigInt(v.progress),per=ceil(delta*1000n,BigInt(Math.round(v.bft*100))),total=per*BigInt(v.count),buy=total>BigInt(v.bag)?total-BigInt(v.bag):0n
  const m=BigInt((10000-v.price)/100),cheap=buy<m?buy:m
  const cost=cheap*BigInt(v.price)+50n*cheap*(cheap-1n)+(buy-cheap)*10000n
+ return {cost,buy,delta,per,total}
+}
+function result(v,which=tool){
+ switch(which){
+ case 'bond':{
+ const {cost,buy,delta,per,total}=bondCost(v)
  return heroStat('Потратить мёда',fmt(cost),fmt(buy)+' Treats к покупке')+stat('Bond на одну пчелу',fmt(delta))+stat('Treats на одну',fmt(per))+stat('Всего Treats',fmt(total))+note('Округление вверх для каждой пчелы. Цена растёт на 100 за штуку до 10 000. Таблица показывает полный переход без текущего прогресса.')+table('Уровни|Bond на переход',Array.from({length:v.end-v.start},(_,i)=>[v.start+i+' → '+(v.start+i+1),fmt(bonds[v.start+i+1]-bonds[v.start+i])]))
  }
  case 'vicious':{
@@ -4961,8 +4985,9 @@ function craftResult(v){
  const other={'Field Dice':'fd','Smooth Dice':'sdice','Loaded Dice':'more','Caustic Wax':'wax','Swirled Wax':'Swirled Wax','Super Smoothie':'smoothie',Turpentine:'tur'}
  return heroStat(g?'Мёда не хватает':'Время в Blender',g?fmt(Math.max(0,g[0]-v.cash)):duration(blends*300),g?'Полная цена · '+fmt(g[0]):'Вместе с промежуточными рецептами')+table('Компонент|Нужно|Осталось',rows)+`<details class="nbRaw" open><summary>Сырьё для остатка</summary>${keys(raw).length?keys(raw).map(k=>stat(k,fmt(raw[k]))).join(''):'Все компоненты собраны'}</details>`+(g?stat('Blender без ускорения',duration(blends*300)):'')+note('Одна единица в Blender занимает 5 минут. Если часть ингредиентов получишь с полей, время сократится.')+refs([g&&(g[2]||name),...Array.from(used,x=>other[x])].filter(Boolean).join('|')||'gear')
 }
+const bossTimers=[...bosses.map(([name,,,h])=>[name,h,true]),['Commando Chick',.5,true],['Rogue Vicious · бонус',22],['Glue Dispenser',22],['Star Hall · Royal Jelly',22]]
 function timers(){
- const timers=[...bosses.map(([name,,,h])=>[name,h,true]),['Commando Chick',.5,true],['Rogue Vicious · бонус',22],['Glue Dispenser',22],['Star Hall · Royal Jelly',22]]
+ const timers=bossTimers
  const times=local('timers',{})
  const draw=()=>{
  if(!root.querySelector('#nbTime'))return
@@ -4984,7 +5009,8 @@ function timers(){
 }
 function lab(id){
  tool=Object.hasOwn(calcList,id)?id:'bond'
- state=local(tool,{})
+ state=pendingLab?.id===tool?pendingLab.values:local(tool,{})
+ pendingLab=null
  const [title,sub,b,sourcesList]=calcList[tool]
  root.innerHTML=banner('КАЛЬКУЛЯТОРЫ  /  '+String(keys(calcList).indexOf(tool)+1).padStart(2,'0'),title,sub,['Music',b,'Honey'])+
  `<div class="nbTabs">${keys(calcList).map(k=>`<a href="#calc-${k}" ${k===tool?'aria-current="page"':''}>${calcList[k][0]}</a>`).join('')}</div><div class="nbSteps"></div>${refs(sourcesList+(tool==='timers'?'|dispenser':''))}`
@@ -5090,6 +5116,195 @@ function openBook(){
 }
 window.addEventListener('hashchange',openBook)
 openBook()
+
+
+
+const reply=$('hqAnswer')
+let lastCalc=null,transfer=null
+const plain=q=>q.toLowerCase().replace(/ё/g,'е').replace(/(?<=\d),(?=\d)/g,'.').replace(/[–—→]/g,'-').replace(/\s+/g,' ').replace(/(\d) (?=\d{3}(?!\d|\s*%))/g,'$1').trim()
+const units={k:1e3,к:1e3,тыс:1e3,m:1e6,м:1e6,млн:1e6,b:1e9,б:1e9,млрд:1e9,t:1e12,т:1e12,трлн:1e12}
+const amt='(\\d+(?:\\.\\d+)?)\\s*(млрд|млн|трлн|тыс|[kmbtкмбт])?(?![а-яa-z])'
+const amount=m=>Number(m[1])*(units[m[2]]||1)
+function money(x){
+ const [unit,label]=x>=1000000000000n?[1000000000000n,'трлн']:x>=1000000000n?[1000000000n,'млрд']:[1000000n,'млн']
+ return (x%unit?'≈ ':'')+fmt(Number(x)/Number(unit))+' '+label
+}
+function need(msg){throw Error(msg)}
+function range(n,min,max,title,int=true){if(!Number.isFinite(n)||int&&!Number.isSafeInteger(n)||n<min||n>max)need(`${title} — ${int?'целое число ':''}от ${fmt(min)} до ${fmt(max)}.`);return n}
+const bossNames=[/king beetle|жук|кинг битл/,/tunnel|тоннел|туннел/,/coconut crab|краб/,/stump snail|улитк/,/commando|комманд|командо/,/vicious|vicous|вишес|вишус|висиус|вишез|вичес|вишис/,/glue|кле[яй]/,/star hall/]
+const nectarNames=[/comforting|комфорт/,/motivating|мотивир/,/satisfying|сатисф|удовлетв/,/refreshing|рефреш|освеж/,/invigorating|инвиг|бодрящ/]
+const recipesRu={'алмазная маска':'Diamond Mask','даймонд маск':'Diamond Mask','демон маск':'Demon Mask','гамми маск':'Gummy Mask','клей':'Glue','клея':'Glue','клеев':'Glue','масло':'Oil','масла':'Oil','глиттер':'Glitter','энзим':'Enzymes','красных экстракт':'Red Extract','синих экстракт':'Blue Extract','свирл':'Swirled Wax','каустик':'Caustic Wax','смуси':'Super Smoothie','петал ванд':'Petal Wand','петал белт':'Petal Belt','гумдроп':'Gumdrops','гамдроп':'Gumdrops'}
+const nonBuild=/^(?:собери|подбери|создай|поставь|перестав|build|make|rearrange)|\bhc\s*\d+|(?:комбо|combo)\s*\d+|\d+\s*комбо/
+function parseCalc(q){
+ const has=rx=>rx.test(q),n=(rx,d)=>{let m=q.match(rx);return m?+m[1]:d}
+ const qty=(rx,d)=>{let m=q.match(new RegExp(rx));return m?amount(m):d}
+ const pair=q.match(/(?:^|[^\d.])(?:с\s*|from\s*)?(\d{1,2})\s*(?:лвл[а-я]*|ур[а-я.]*|lvl|levels?)?\s*(?:до|по|->?|на|to)\s*(\d{1,2})(?![\d.])/)
+ const mob=bossNames.findIndex(r=>r.test(q)),nectar=nectarNames.findIndex(r=>r.test(q))
+ const pct=n(/(\d+(?:\.\d+)?)\s*%/),count=n(/(\d+)\s*(?:пчел|пч(?![а-я])|bees?|слот|сот(?:ы|ах)?(?: |$))/)
+ const wants=has(/сколько|счита|расчет|кальк|нужно|надо|стоим|цена|дроп|награ|получу|шанс|вероят|таймер|респ|когда|скок|крафт|how much/)
+ const numeric=has(/\d/)
+ const calc=(key,values,explanation,extra='',brief='')=>({key,values,explanation,extra,brief})
+ if(has(/таймер|респ|откат|когда.*(?:появ|выйдет|снова|будет|следующ|мондо|mondo|гриб|puff)/)&&(mob>=0||has(/mondo|мондо|гриб|puff|таймер/))){
+ const ts=local('timers',{}),now=Date.now(),s=Math.floor(now/1000)
+ const body=mob>=0?stat(bossTimers[mob][0],!ts[mob]?'Нет отметки':ts[mob]<=now?'Готово':duration(Math.ceil((ts[mob]-now)/1000)))+note('Базовый интервал после отметки — '+duration(bossTimers[mob][1]*3600)+'.'):stat('Mondo Chick',duration(3600-s%3600))+stat('Puffshroom',duration(1800-(s+900)%1800))
+ return {key:'timers',values:{},explanation:'По часам устройства и твоим отметкам на момент вопроса.',body}
+ }
+ if(mob>=0&&mob<4&&has(/dps|дпс|попа(?:сть|дани)|убью|убить за/)&&numeric){
+ const level=n(/(?:пчел[а-я]*|уровень пчелы)\s*(\d+)/,n(/(\d+)\s*(?:лвл|lvl|уров)/)),dps=n(/(\d+(?:\.\d+)?)\s*(?:dps|дпс|урона в сек)/,n(/(?:dps|дпс)\s*(\d+(?:\.\d+)?)/))
+ if(!level||!dps)need('Укажи уровень пчелы и реальный DPS. Например, «Краб, пчела 11 лвл, 250 DPS».')
+ const hp=pct??100
+ return calc('fight',{mob,level:range(level,1,25,'Уровень'),dps:range(dps,.01,1e9,'DPS',false),hp:range(hp,0,100,'HP',false)},`Уровень пчелы ${level} · ${fmt(dps)} DPS · осталось ${hp}% HP`)
+ }
+ if((mob===5||has(/жал |стингер|stingers?/))&&numeric&&!has(/шанс|bond from|прокач/)){
+ const lvl=n(/(\d+)\s*(?:уров|лвл|ур\.|lvl|вишес|vicious)/,n(/(?:уров[а-я]*|лвл|ур\.?|lvl|вишес|vicious(?: bee)?)\s*(\d+)/))
+ if(lvl===undefined)return null
+ const have=n(/(\d+)\s*(?:жал|стингер|stinger)/,n(/(?:есть|запасе|у меня)\s*(\d+)/,0)),gifted=has(/гифт|gift|одарен|золот/)&&!has(/(?:не|без) (?:гифт|gift|одарен)/),bonus=has(/перв|бонус|daily|ежеднев|\+5/)&&!has(/без бонус|не перв|бонус[а]? (?:нет|уже|на откате)/)
+ return calc('vicious',{lvl:range(lvl,1,12,'Уровень Vicious'),have:range(have,0,1e12,'Жала'),gifted,bonus},`Ур. ${lvl} · ${gifted?'Gifted':'обычная'} · ${bonus?'с бонусом':'без бонуса'} · уже есть ${have}`)
+ }
+ if(nectar>=0&&numeric){
+ const hours=n(/(\d+)\s*(?:час|ч(?![а-я])|h)/,0),minutes=n(/(\d+)\s*(?:мин|min)/,0)
+ if(!hours&&!minutes)need('Сколько нектара осталось? Например, «Comforting 18 ч 30 мин».')
+ return calc('nectar',{type:nectar,hours:range(hours,0,24,'Часы'),minutes:range(minutes,0,59,'Минуты')},'Бонусы одного нектара на оставшееся время.')
+ }
+ if(has(/слот|сот[уыа]|ячейк/)&&numeric&&!has(/bond|бонд|лвл|уров|трит|treat/)&&(pair||wants||has(/стоит/))){
+ const to=pair?+pair[2]:n(/(\d+)\s*(?:[- ]?(?:й|го|ая|ю)\s*)?(?:слот|сот|ячей)/,n(/слот\s*(\d+)/))
+ if(!to)return null
+ const from=pair?+pair[1]:to-1,wallet=qty('(?:есть|запасе|у меня) '+amt+'\\s*(?:мед|honey)',0)
+ return calc('slots',{from:range(from,25,49,'Куплено слотов'),to:range(to,26,50,'Цель'),wallet:range(wallet,0,9e15,'Мёд')},`${from} → ${to} слотов · в запасе ${fmt(wallet)} мёда`)
+ }
+ if(has(/шанс|вероят|прокрут|ролл|попыт|выбить|выпад/)&&numeric&&!pair&&!has(/ssa|сса/)){
+ let chance=-1
+ if(mob===0)chance=12
+ else if(has(/bitter|биттер/))chance=has(/radio|радио/)?11:10
+ else if(has(/ginger|пряник/))chance=has(/aged|стар/)?9:8
+ else if(has(/любим|фрукт|клубник|черник|семеч|ананас/))chance=has(/миф|myth/)?7:has(/легенд|legend|common|basic/)?6:has(/epic|эпик/)?5:has(/rare|редк/)?4:-1
+ else if(has(/basic|бейсик/))chance=3
+ else if(has(/миф|myth/))chance=has(/гифт|gift|одарен/)?2:0
+ else if(has(/гифт|gift|одарен/))chance=1
+ if(chance<0)need('Уточни, какой шанс нужен. Например, «Шанс Mythic за 25к Royal Jelly».')
+ const tr=q.replace(/\d+(?:\.\d+)?\s*%/g,'').match(new RegExp(amt)),tries=tr?amount(tr):pct?1:undefined,goal=pct??90
+ if(!tries)need('Укажи число попыток, например 25000 Royal Jelly.')
+ return calc('odds',{chance,tries:range(tries,1,1e12,'Попытки'),goal:range(goal,.01,99.99,'Цель в процентах',false)},probs[chance][0]+` · ${fmt(tries)} попыток`)
+ }
+ const russian=Object.keys(recipesRu).find(t=>q.includes(t))
+ const name=goods.filter(n=>q.includes(n.toLowerCase())).sort((a,b)=>b.length-a.length)[0]||recipesRu[russian],item=goods.indexOf(name)
+ if(item>=0&&has(/рецепт|крафт|сколько|материал|требуется|цен[ау]|стоит|ингредиент|сделать/)){
+ const g=gearPlan[name],r=g?g[1]:recipes[name],qty=g?1:n(/(\d+)\s*[а-яa-z]/,1)
+ const v={item,...g?{cash:0}:{qty:range(qty,1,10000,'Количество')}}
+ keys(r).forEach(k=>v['inv_'+k]=0)
+ return calc('craft',v,`${name} × ${qty} · полный рецепт без вычета запасов`)
+ }
+ if(has(/ssa|сса|звездн[а-я]* амулет/)&&numeric&&has(/гифт|gift|вид|тип|попыт|ролл|млрд|трлн/)){
+ const types=n(/(\d+)\s*(?:вид|тип|гифт|gift|одар)/)
+ if(types===undefined)need('Укажи число открытых видов Gifted. Например, «SSA, 40 Gifted, есть 500 млрд».')
+ const bank=qty('(\\d+(?:\\.\\d+)?)\\s*(млрд|трлн|b|t|б|т)(?![а-яa-z])',0)/1e9,dbl=has(/двойн|двумя|double/)
+ return calc('star',{types:range(types,0,B.length,'Виды'),bank:range(bank,0,1e6,'Млрд',false),dbl},`${types} видов Gifted · ${fmt(bank)} млрд · ${dbl?'двойная':'обычная'} попытка`)
+ }
+ if(has(/мин(?![а-я])|минут|час/)&&has(/мед|млрд|трлн|фарм/)&&numeric){
+ const vals=[...q.matchAll(/(\d+(?:\.\d+)?)\s*(млрд|трлн|млн|b|t|б|т)(?![а-яa-z])/g)].map(amount)
+ const mins=n(/(\d+)\s*мин/,0)+60*n(/(\d+)\s*час/,0)
+ if(!mins||!vals.length||!vals[0])need('Напиши, сколько собрал и за какое время. Например, «5 млрд за 20 минут, цель 25 млрд».')
+ const [gain,target,now=0]=vals.map(v=>v/1e9)
+ if(!target)return {key:'farm',values:null,body:heroStat('За час',fmt(gain*60/mins)+' млрд','С текущим темпом'),explanation:`${gain} млрд за ${mins} мин`}
+ return calc('farm',{gain,mins,target,now},`${gain} млрд за ${mins} мин · цель ${target} млрд · есть ${now} млрд`)
+ }
+ const follow=lastCalc?.key==='bond'&&/^(?:а |если |теперь |вместо |пересчитай|при |плюс |без |со? |для |и |на |\d+(?:\.\d+)?\s*%)/.test(q)&&(pct!==undefined||count!==undefined||pair||has(/трит|treats|до \d+|бонд|bond/))
+ if(follow||pair&&has(/пчел|bees?|улей|мед|лвл|бфт|bft|уров|bond|lvl|бонд|прокач|трит|treat|апну|апат/)||has(/bond from treats|бонд|прокач|апнуть|апа пчел|поднять уровень|лвл|левел|уровн/)&&numeric&&wants&&!has(/босс|мурав|краб|улитк/)){
+ const prev=follow?lastCalc.values:{}
+ const start=pair?+pair[1]:n(/(?:с |уровень |лвл )(\d+)/,prev.start)
+ const end=pair?+pair[2]:n(/до (\d+)/,prev.end)
+ if(has(/(?:сколько|цена).*?(?:слот|прокач).*(?:и еще|и сколько)/))need('Задай по одному расчёту за раз, чтобы я не смешал параметры.')
+ if(!start||!end)need('Укажи оба уровня. Например, «50 пчёл с 15 до 16 при 120% Bond from Treats».')
+ const c=count??n(/(?:пчел|пчелок|улей из|bees)\s*[:=]?\s*(\d+)(?!\d|\s*%|\s*[-–])/,has(/весь улей|всем пчел/) ? hive.filter(Boolean).length:prev.count??1)
+ let bft=pct??n(/(?:bft|бфт|bond from treats|бонд)\s*[:=]?\s*(\d{2,3}(?:\.\d+)?)(?!\d)/,prev.bft??100)
+ if(pct!==undefined&&(has(/\+\s*\d+[.,\d]*\s*%/)||pct<100))bft+=100
+ const bag=qty(amt+'\\s*(?:трит|treat|угощ|корма)',prev.bag??0)
+ const progress=qty('(?:уже |набрано |прогресс |есть )'+amt+'\\s*(?:бонд|bond(?! from))',prev.progress??0)
+ const price=n(/(?:цена|по)\s*(\d+)\s*(?:меда|за treat)/,prev.price??10000)
+ const values={start:range(start,1,24,'Начальный уровень'),end:range(end,2,25,'Целевой уровень'),count:range(c,1,50,'Количество пчёл'),bft:range(bft,100,500,'Bond from Treats',false),bag:range(bag,0,9e15,'Запас корма'),progress:range(progress,0,9e15,'Прогресс'),price:range(price,100,10000,'Цена')}
+ if(has(/\d+\.\d{3,}\s*%/))need('Укажи Bond from Treats с точностью до двух знаков после запятой.')
+ if(price%100)need('Цена Treat должна быть кратна 100.')
+ const {delta,cost}=bondCost(values)
+ const brief=cost>=1000000n?money(cost)+' мёда':''
+ return calc('bond',values,`${c} пч. · ур. ${start} → ${end} · ${fmt(bft)}% Bond from Treats`,note(`${fmt(delta)} Bond на пчелу ÷ ${fmt(bft/10)} за Treat. Округляем вверх и умножаем на ${c}. В запасе ${fmt(bag)} Treats, цена следующего — ${fmt(price)} мёда. Прогресс на каждую пчелу — ${fmt(progress)} Bond.`),brief)
+ }
+ return null
+}
+
+
+
+const synonyms={bond:'лвл левел бфт бонд тритс bft корм',gift:'гифт гифтед любимая еда',blue:'блю синий поп стар',red:'ред красный скорч',white:'вайт белый гамми стар',panda:'панда онет',polar:'полярный полар',mother:'мама мать',science:'ученый переводчик',spirit:'спирит петал лепестки',black:'черный коричневый браун блэк',wind:'ветер винди святилище',mondo:'мондо цыпленок',chick:'командо коммандо цыпленок',dapper:'даппер',beequip:'бикип бикип бикипсы бикипы экипировка',gummy:'гамми пчела гумдропсы',focus:'мелодия фокус крит',moon:'лунный мун амулет',balloon:'шары шарики блессинг',dice:'дайс кубик дайсы',robo:'робо медведь челендж челлендж',ssa:'сса пассивки',nectar:'нектары нектар плентер',glue:'глю крафт энзимы',mutation:'мутации неонберри битерберри',rogue:'стингеры вишес висес vicious bee жала',gear:'маски маска шмотки',ticket:'тикеты таби фотон',egg:'стар эгг гифтовый бейсик',stick:'стик баг',drives:'драйвы ремонт робо',memory:'мемори матч',sticker:'стикер трейды наклейка'}
+const skip=new Set('пчела пчелы пчел пчелу пчеле bee bees swarm simulator бсс bss мне как мой моей моем где так или кто ему что это про для дай гайд какие какой какая когда чего чего зачем сколько лучше будет быть делат делать подскажи получить рассказать расскажи найти знает стоит почему зачем надо можно дают есть будет каких надо нужен хочу чего все игра игре обьясни'.split(' '))
+function words(q){return [...new Set(normal(q).split(' ').filter(t=>t.length>=3&&!skip.has(t)&&!/^(\d+)$/.test(t)).map(x=>x.length>5?x.replace(/(ами|ями|ыми|ого|ить|ов|ей|ом|ах|ая|ый|ые|ой|ую|ия|ы|у|а|и|е|я)$/,''):x))]}
+const index=lessons.map(row=>{
+ const [c,id,b,title,intro,steps]=row
+ return {row,title:normal(title),head:words([title,aliases[id],synonyms[id],id].join(' ')),rest:words(intro+' '+steps)}
+})
+function lookupLesson(q){
+ const tokens=words(q)
+ return index.map(({row,title,head,rest})=>{
+ let hit=0,score=0
+ for(const t of tokens){
+ if(head.includes(t)){score+=7;hit++}
+ else if(t.length>3&&head.some(x=>x.length>3&&(t.startsWith(x)||x.startsWith(t)))){score+=4;hit++}
+ else if(rest.includes(t))score+=2
+ }
+ if(normal(q).includes(title))score+=50
+ return {row,score,hit}
+ }).filter(x=>x.hit||x.score>=6).sort((a,b)=>b.score-a.score)
+}
+function guideCard({row:[category,id,b,title,intro,steps,source,link,lbl]},fold=false){
+ const content=`<h3>${icon(b)} ${title}</h3><ul>${steps.split('|').map(s=>`<li>${s}</li>`).join('')}</ul>${jump('library-'+id,'Открыть гайд')} ${jump(link,lbl)}${refs(source)}`
+ return fold?`<details class="qaMore"><summary>${title}</summary>${content}</details>`:`<article class="qaLesson">${content}</article>`
+}
+function question(raw){
+ const q=plain(raw)
+ if(nonBuild.test(q))return false
+ try{if(parseCalc(q))return true}catch{return true}
+ return /как|что|где|дай гайд|когда|сколько|зачем|кто|расскажи|почему|объясни|\?/.test(q)&&lookupLesson(q).length>0
+}
+function show(html){
+ reply.hidden=false;reply.innerHTML=html
+ requestAnimationFrame(()=>{if(!reply.closest('[hidden]')&&reply.getBoundingClientRect().top>innerHeight*.63)reply.scrollIntoView({block:'start'})})
+ const button=reply.querySelector('[data-transfer]')
+ if(button)button.onclick=()=>{pendingLab=transfer;location.hash='calc-'+transfer.id}
+}
+const hints={bond:'bond',vicious:'rogue',slots:'mountain',nectar:'nectar',odds:'jelly',farm:'boost',star:'ssa',fight:'crab',craft:'glue',timers:'clock'}
+window.notebookQuestion=question
+window.notebookAnswer=raw=>{
+ const q=plain(raw)
+ if(!q||nonBuild.test(q))return false
+ const named=index.find(x=>normal(q)===x.title||normal(q)==='гайд '+x.title)
+ if(named){lastCalc=null;show(guideCard(named));return true}
+ try{
+ const c=parseCalc(q)
+ if(c){
+ const {key,values,explanation,extra,brief}=c
+ const output=c.body||result(values,key)
+ lastCalc=c;transfer={id:key,values}
+ const relevant=key==='craft'?lookupLesson(q)[0]?.row[1]:key==='fight'?['king','tunnel','crab','snail'][values.mob]:key==='odds'?['jelly','gift','jelly','egg','gift','gift','gift','gift','gift','gift','mutation','mutation','loot'][values.chance]:null
+ const guide=lessons.find(x=>x[1]===(relevant||hints[key]))
+ show(`<article class="qaCalc"><h3>${glyph('stats')} ${calcList[key][0]}</h3><p>${esc(explanation)}</p>${brief?`<h2>${brief}</h2>`:''}${output}${extra||''}
+ <div class="qaActions">${values&&key!=='timers'?'<button type="button" class="primary" data-transfer>Изменить в калькуляторе →</button>':jump('calc-'+key,'Открыть инструмент')}${guide?jump('library-'+guide[1],guide[3]):''}</div>${refs(calcList[key][3])}</article>`)
+ return true
+ }
+ }catch(e){show(`<article><h3>Уточни данные</h3><p>${esc(e.message)}</p>${jump('calc-bond','Калькуляторы')}</article>`);return true}
+ lastCalc=null
+ const found=lookupLesson(q)
+ const direct=found[0]&&(found[0].score>=50||/гайд|расскажи|объясни|как работает|как победить|где найти|что такое|какие наград|как убить/.test(q)||found[0].score>=7&&words(q).length<=3&&!/кому|кого|что купить|мне|лучше|сколько тикет|печеньк|star treat|дать|выбрать|потратить|за кого/.test(q))
+ if(!direct)return false
+ show(guideCard(found[0])+found.slice(1,3).filter(x=>x.score>=6).map(x=>guideCard(x,true)).join(''))
+ return true
+}
+window.notebookExtra=raw=>{
+ const found=lookupLesson(plain(raw)).filter(x=>x.score>=6).slice(0,2)
+ if(found.length)reply.insertAdjacentHTML('beforeend',`<div class="qaRelated"><b>По теме из базы знаний</b>${found.map(x=>guideCard(x,true)).join('')}</div>`)
+}
+$('hqTitle').textContent='Спроси по гайдам или задай расчёт'
+$('hqTitle').nextElementSibling.textContent='Помощник ищет по '+lessons.length+' гайдам и считает по формулам сайта. Укажи числа и единицы. После расчёта Bond можно уточнить, например «а при 130%?».'
+$('hqInput').placeholder='Сколько мёда на 50 пчёл с 15 до 16 лвла при 120% Bond from Treats?'
+$('hqExamples').insertAdjacentHTML('afterbegin','<button type="button">50 пчёл с 15 до 16 лвла при 120% Bond from Treats</button><button type="button">Сколько жал за Gifted Vicious 12 лвл с бонусом?</button>')
+$('hqJump').textContent='Вопросы по гайдам и расчёты →'
 
 
 })();
