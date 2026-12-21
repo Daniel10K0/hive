@@ -1794,6 +1794,7 @@ header nav .end{display:inline-flex}
 @media(max-width:850px){.mhPage .mhGrid{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){#gsStrip{flex-wrap:wrap}#gsLaunch{flex:1 0 100%;min-height:35px}#myHiveLink,#haLaunch{flex:1 1 0;min-height:37px;font-size:12px;padding:6px 9px}#myHiveLink span{font-size:17px}.mhPage{gap:10px}.mhPage .mhPanel{padding:10px}.mhPage .mhFields,.mhPage .mhSummary{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.mhPage .mhStat b{font-size:19px}.mhPage .mhField :is(input,select){font-size:16px}.mhPage .mhSteps li{padding:9px}.mhPage .mhQuestHead{flex-wrap:wrap}}
 
+#fieldbook .stModes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}#fieldbook .stModes button{width:100%}#fieldbook :is(#mixedTargetGuide,#earlyBlueGuide,#gbLibrary)[hidden]{display:none!important}.stExamples{margin:8px 0}
 /* Site-wide search: a compact, independent launcher, with a single keyboard-accessible overlay. */
 #gsStrip{width:100%;max-width:1264px;margin:0 auto;padding:0 32px 10px;display:flex;justify-content:center;box-sizing:border-box}
 #gsLaunch{display:flex;align-items:center;gap:10px;width:min(100%,760px);min-height:40px;padding:8px 13px;border:1px solid #446360;border-radius:12px;background:#133032;color:#cfe2df;cursor:text;text-align:left;font:inherit}
@@ -3067,13 +3068,23 @@ function starterAI(r,original){
 const mixedHiveTargetGuide=[["Смешанный улей · идеальный состав и Polar Power","Для развитого смешанного улья до выбора цвета ориентир: 3–4 Baby, 3–4 Music, по 4–5 источников Red Boost и Blue Boost, 4–5 источников Haste; остальные соты — полезные Gifted, Event и нужные способности. При низком Polar Power держи 5 источников каждого Boost и Haste, при высоком и стабильных бафах достаточно 4. Одна пчела может выполнять несколько ролей; не складывай эти числа как обязательные отдельные соты. На ранних уровнях и малом числе сот сначала закрывай пропущенные способности дешёвыми вариантами, а не пытайся сразу получить идеальный состав."],["Смешанный улей · Haste: Hasty, Shocked, Ninja, Photon","Целевые источники скорости: Gifted Hasty (временно Ninja), Gifted Shocked (обычная Shocked или Ninja), Gifted Ninja (обычная Ninja до одаривания) и Photon Bee — обязательная пчела в целевой развитой mixed-сборке; если её ещё нет, это цель, а не повод сливать все накопления сразу. Если Polar Power низкий и Haste редко держится, нужен пятый источник, например ещё одна Hasty, Shocked или Ninja. Не теряй уже полученных Event и не трать весь мёд на Gifted ради точного совпадения."],["Смешанный улей · Blue Boost: Bucko, Frosty, Cool, Diamond","Предпочтительно по одной Gifted Bucko, Gifted Frosty, Gifted Cool и Gifted Diamond. Пока их нет, используй обычную Frosty либо обычную Diamond, где она подходит: Frosty даёт рабочие альтернативы Bucko, Cool и Diamond. Frosty особенно полезна для синего Boost. При низком Polar Power можно добавить пятого синего производителя Boost и убрать его, когда жетоны держатся стабильно."],["Смешанный улей · Red Boost: Rad, Riley, Shy","Предпочтительно Gifted Rad, Gifted Riley и Gifted Shy, плюс ещё 1–2 источника Red Boost (например дополнительные Shy). Пока Gifted Rad/Riley недоступны, подойдут обычные Shy; обычная Shy — рабочая замена Gifted Shy до одаривания. Shy и Frosty особенно полезны для разноцветных квестов."],["Смешанный улей · кого заменить после Star Eggs","Fire, Honey, Brave, Rascal, Demo и Rage не обязательны в оптимизированном смешанном улье, когда больше не готовишь Star Eggs; Honey Bee не спеши убирать, пока нет Diamond Mask. Для будущего Star Egg на Gifted Mythic сохраняй по одной Gifted каждого вида от Basic до Legendary одновременно в улье — включая малоиспользуемые виды из этого списка. Не держи лишние дубликаты слабых пчёл только ради Gifted hive bonus и не уничтожай уникальную Gifted, если она нужна для Star Egg. Перед заменой проверь другие роли: например Rage даёт Rage/атаку, а Shocked или Music помогут закрыть Token Link."]];
 const earlyBlueGuideNotes=[["Ранний гайд · выбор стратегии до SSA","Есть две рабочие ветки: смешанная для удобных разноцветных квестов (текстовый гайд владельца), и Early Blue до SSA для соло-фармера без альтов, если цель быстрее набрать много мёда и 40 открытых Gifted-видов (Alexgadukyanking, 23.11.2026). Это не поздний синий улей: до Pop Star используются дешёвые синие пчёлы и сохраняются уникальные Gifted для Star Eggs. В mixed Photon рекомендована; в Early Blue автор откладывает её ради Cobalt и Festive. Не смешивай правила двух гайдов; если цель неясна, спроси — квесты или быстрый путь до SSA."],["Early Blue · начало и 25+ сот","В самом начале ориентир 6 Focus, 5 Blue Boost, 4 Haste, 4 Melody и 4 Baby Love. Пчёлы могут закрывать несколько ролей; не требуй всех от малого улья. При 25+ слотах Frosty выгодна как доступный сборщик Blue Bomb+ и Blue Boost. Shocked даёт Haste и Token Link, Commander/Looker заменяют дорогую Music по Focus, Baby незаменима для Baby Love. Постепенно заменяй обычных Shocked на Ninja и Commander на Music, оставляя нужных уникальных Gifted."],["Early Blue · 35+ сот","Когда легендарные доступны, Ninja становится основным сборщиком Blue Bomb+ и Haste, Frosty оставляй для недостающего Blue Boost. Автор использует 5 Music + Gifted Looker для шести Focus; при Gifted Commander можно оставить 4 Music. Diamond добавляй только если разгрузка у улья занимает много времени. Сохраняй уникальные Gifted для Star Egg."],["Early Blue · до Star Eggs","Для гарантированной Gifted Mythic из Star Egg нужно иметь в улье по одной Gifted пчеле каждого обычного, редкого, эпического и легендарного вида одновременно. Обнаруженные прежде виды вне улья не считаются. Event из яйца не выпадают; уже имеющихся Gifted Mythic тоже следует сохранить. Не трать Star Egg заранее. Когда все уникальные Gifted готовы — используй яйца, затем меняй лишних слабых пчёл. Для SSA нужно открыть 40 разных Gifted-видов."],["Early Blue · после Star Eggs до Pop Star","Бюджет на мификов, соты, доступные Tickets; не трать весь мёд на дорогие уровни до заполнения улья. Целевые мифики Buoyant, Fuzzy, Tadpole; полученную синюю мифическую ставь вместо дешёвой filler, Fuzzy обычно 1–2. Gifted порядок для них после яиц: Buoyant → Fuzzy → Tadpole. Gifted Bubble может стать лучше Ninja с Diamond Mask, примерно 9+ Gifted blue видов или когда цветы плохо восстанавливаются без Supreme Saturator. Оставляй минимум 4 источника Haste. Для красных квестов временно можно поставить 4–5 Shy. После Pop Star переходи в синий гайд."],["Early Blue · покупка Event Bees и Tickets","Для ускорения мёда до SSA порядок автора: Tabby → Cobalt → Festive; Puppy только когда остальные нужные Gifted уже готовы. Bear через Voucher по возможности. Стингеры копи на Cobalt Guard → Vicious (250) → Crimson Guard, не покупай Stingers за Tickets. Gummy не бери, пока не можешь одарить; Gumdrops за Tickets не покупай, они пригодятся в квестах. Photon, Crimson и Windy автор откладывает именно для этой синей ветки; если Photon уже Gifted, её можно оставить. Это не правило для mixed, где Photon полезна."],["Early Blue · кого одаривать Star Treat","По раннему синему гайду первый Tabby, затем Vicious для Polar Power и Cobalt для Blue Instant Conversion, далее Bear, Festive, Gummy. Buoyant можно одарить раньше, если уже есть — ×1.2 Capacity. Fuzzy/Tadpole часто появляются Gifted из Star Eggs, не трать Star Treat на них раньше времени; Puppy в конце перед большой прокачкой. Gifted Basic получай Basic Eggs (шанс примерно 1/287; покупай небольшими партиями), не Star Treat, не Gingerbread Bears, не Sunflower Seeds. Если пчела уже Gifted, повторно не одаривай."],["Early Blue · квесты и Diamond Mask","Для быстрого SSA не строить весь улей только под разноцветные квесты. Обычные линии всё равно выполняй по пути: Black Bear до Diamond Egg, Brown Bear 75-й квест если не хватает яйца, Dapper Bear первые 10, Spirit Bear первые 10 ради Petal Belt. Это приоритеты автора, а не повод игнорировать остальные задания навсегда. Сохраняй 5 Diamond Eggs на Diamond Mask; временно добавляй красных пчёл для трудной задачи, затем возвращай синих."],["Early Blue · уровни и биквипы","Уровни обычно ровные; до мификов/слотов избегай дорогой прокачки. Diamond — выгодна для конверсии, filler — для пыльцы, Buoyant — для длительности шаров. Целевые исключения: Gifted Vicious 11 для Coconut Crab; Fuzzy 10 для Fuzzy Bombs, Gifted Buoyant 10 для Surprise Party. Pinecone (9) на Bear/Frosty; Snow Tiara (12) на Diamond; Beesmas Tree Hat (10) для конверсии; Paper Angel (8) Token Link; Icicles (10) на Ninja; Lip Balm (12) на Bubble при пузырях; Toy Drum (7) на Bucko для Haste. Elf Cap (3) полезна с Honey at Hive от +2%, Whistle не покупать за Tickets; Toy Horn/Beesmas Top — временные варианты."]];
 const startGuide=(()=>{
- let n=25,kind='basic',original=false,after=false,started=false
- const modes={rare:'Только Basic и Rare',basic:'До Epic включительно',mixed:'С легендарными',video:'Примеры Banana'}
+ let n=25,kind='basic',original=false,after=false,started=false,route='mixed'
+ const mixedBase=()=>n<10?'rare':'basic';
+ function earlyExample(){
+  const raw=n<10?['Cool','Hasty','Looker','Bumble','Cool','Hasty','Looker','Bumble','Cool']:n<25?
+   ['Cool','Bucko','Looker','Hasty','Shocked','Commander','Frosty','Hasty','Looker','Cool','Commander','Shocked','Frosty','Commander','Looker','Baby','Music','Frosty','Baby','Cool','Music','Frosty','Baby','Frosty']:
+   n<35?[...Array(5).fill('Frosty'),...Array(5).fill('Shocked'),...Array(5).fill('Commander'),'Looker',...Array(4).fill('Baby'),'Cool','Bucko','Frosty','Frosty','Frosty']:
+   [...Array(5).fill('Music'),'Looker',...Array(4).fill('Baby'),...Array(5).fill('Frosty'),'Bucko','Cool',...Array(4).fill('Ninja'),'Diamond'];
+  const filler=n>=35?['Ninja','Frosty','Ninja']:n>=25?['Frosty']:['Cool','Bumble'];
+  const list=raw.slice(0,n);for(let i=0;list.length<n;i++)list.push(filler[i%filler.length]);
+  return empty().map((_,i)=>i<n?{b:list[i],g:false,m:'',q:null}:null);
+ }
+ const modes={mixed:'Mixed Hive',blue:'Early Blue'};
  const video=(t,text)=>`<a href="https://www.youtube.com/watch?v=IipUJqtgnj0&t=${t}s" target="_blank" rel="noopener">▶ ${text} ↗</a>`
  function draw(){
-  const root=$('startRoot'),fromVideo=kind==='video',key=n===45&&after?'post':n
+  const root=$('startRoot'),blue=route==='blue',fromVideo=!blue&&kind==='video',key=n===45&&after?'post':n
   const pair=fromVideo?starterData.video[key]:null
-  const h=starterHive(pair?pair[original?0:1]:starterData[kind][n])
+  const h=blue?earlyExample():starterHive(pair?pair[original?0:1]:starterData[kind][n])
   const combos=detected(h),before=pair?detected(starterHive(pair[0])).length:0
   const counts={},missing=[]
   for(const v of h)if(v)counts[v.b]=(counts[v.b]||0)+1
@@ -3083,8 +3094,8 @@ const startGuide=(()=>{
    if(need>0)missing.push(need)
    return `<div>${icon(b)}<span>${b} ×${count}<small>${bee[b].rarity}</small></span><b>${need>0?'−'+need:'✓'}</b></div>`
   }).join('')
-  const tips=n<10?['Первые пчёлы','Открывай соты и выполняй задания Black Bear. Не трать всё Royal Jelly ради повтора. Для сбора разных цветов пригодятся Cool и Rad.']:n<25?['До горного магазина','Стремись к 25 пчёлам. Сохрани Hasty для скорости и Looker для Focus. По мере выпадения добавляй Bucko и Riley для усиления синей и красной пыльцы.']:n<35?['Магазин на горе','Beekeeper’s Boots → Beekeeper’s Mask → Mondo Belt Bag. Возьми Glider и накопи 150 млн мёда на Porcelain Dipper. Когда новая сота станет дороже 250 млн, присмотрись к Porcelain Port-O-Hive.']:n<45?['Зона 35 пчёл','Начни задания Spirit Bear. Banana советует Bubble Mask, затем Cobalt Guard, Vicious Bee и Crimson Guard. Поднимай уровень улья к 10–12. Сохрани пять Diamond Eggs для Diamond Mask.']:['Подготовка к SSA','Проверь Gifted перед Star Egg. Следующие цели — Diamond Mask, Petal Belt и Coconut Canister. После Supreme Star Amulet с Pop Star открой синий гайд.']
-  const info=fromVideo?({
+  const tips=blue?[n>=35?'Early Blue · 35+ сот':'Early Blue · старт и 25+ сот',earlyBlueGuideNotes[n>=35?2:1][1]]:n<10?['Первые пчёлы','Открывай соты и выполняй задания Black Bear. Не трать всё Royal Jelly ради повтора. Для сбора разных цветов пригодятся Cool и Rad.']:n<25?['До горного магазина','Стремись к 25 пчёлам. Сохрани Hasty для скорости и Looker для Focus. По мере выпадения добавляй Bucko и Riley для усиления синей и красной пыльцы.']:n<35?['Магазин на горе','Beekeeper’s Boots → Beekeeper’s Mask → Mondo Belt Bag. Возьми Glider и накопи 150 млн мёда на Porcelain Dipper. Когда новая сота станет дороже 250 млн, присмотрись к Porcelain Port-O-Hive.']:n<45?['Зона 35 пчёл','Начни задания Spirit Bear. Banana советует Bubble Mask, затем Cobalt Guard, Vicious Bee и Crimson Guard. Поднимай уровень улья к 10–12. Сохрани пять Diamond Eggs для Diamond Mask.']:['Подготовка к SSA','Проверь Gifted перед Star Egg. Следующие цели — Diamond Mask, Petal Belt и Coconut Canister. После Supreme Star Amulet с Pop Star открой синий гайд.']
+  const info=blue?'Пример под указанное число сот, а не точная копия гайда. Не заменяй своих Gifted и ивентовых ради совпадения. Если пчёл пока не хватает, начни с доступных источников нужных жетонов.':fromVideo?({
    25:'В кадре есть Bear Bee и по четыре Music, Baby, Shy и Frosty. Это дорогой ориентир. Две возможные схемы делят одну Looker, поэтому вместе их не ставим.',
    35:'В разделённых сотах на рисунке даны альтернативы. Здесь выбраны Cool, Rad, Looker и Riley. Сохраняй баланс красных и синих жетонов для заданий.',
    45:'До Star Egg нужны все 29 Gifted-видов от Basic до Legendary одновременно в улье. Две дополнительные Frosty в верхнем ряду исходной схемы оставлены под яйца. Проверь звёзды в игре перед заменой.',
@@ -3094,19 +3105,20 @@ const startGuide=(()=>{
   const badge=h.filter(v=>v&&['Mythic','Event','Legendary'].includes(bee[v.b].rarity)).length
   root.innerHTML=`<div class="stControls"><label>Открыто сот <input type="number" min="1" max="50" value="${n}" id="stNumber"></label><input id="stRange" aria-label="Количество сот" type="range" min="1" max="50" value="${n}">
   <div class="stQuick">${[10,15,20,25,30,35,40,45,50].map(i=>`<button aria-pressed="${n===i}">${i}</button>`).join('')}</div></div>
-  <div class="stModes">${Object.entries(modes).map(([k,t])=>`<button data-mode="${k}" aria-pressed="${kind===k}">${t}</button>`).join('')}</div>
+  <div class="stModes">${Object.entries(modes).map(([k,t])=>`<button data-mode="${k}" aria-pressed="${route===k}">${t}</button>`).join('')}</div>
+  ${blue?'':`<div class="stVideo stExamples"><button type="button" id="stBanana" aria-pressed="${fromVideo}">${fromVideo?'Вернуться к обычной схеме':'Примеры Banana'}</button></div>`}
   <div class="stVideo stPick" hidden>В ролике есть три размера. Какой показать? <button>25</button> <button>35</button> <button>45</button></div>
   ${fromVideo?`<div class="stVideo">Примеры автора на 25, 35 и 45 сот · ${video(({25:711,35:723,45:743,post:761})[key],'Открыть кадр')}<div class="row"><button id="stFlip">${original?'Улучшить расстановку':'Показать исходную схему'}</button>${n===45?'<button id="stEgg">'+(after?'До Star Egg':'После Star Egg')+'</button>':''}</div></div>`:''}
   <div class="gbGrid"><div><section><h2>${n} сот · ${combos.length} комбо</h2>
-  <p>${fromVideo?'По кадру '+before+' → после перестановки '+detected(starterHive(pair[1])).length+'. Сейчас показана '+(original?'исходная схема':'перестановка')+'. В обоих вариантах одинаковые пчёлы и звёзды. Gifted отмечены ориентировочно.':modes[kind]+' · Без обязательных звёзд'}</p>
+  <p>${fromVideo?'По кадру '+before+' → после перестановки '+detected(starterHive(pair[1])).length+'. Сейчас показана '+(original?'исходная схема':'перестановка')+'. В обоих вариантах одинаковые пчёлы и звёзды. Gifted отмечены ориентировочно.':modes[route]+' · Без обязательных звёзд'}</p>
   <div class="stView"><div class="gbHoney"><svg id="stBoard" viewBox="-18 ${17-height} 120 ${height}" role="img" aria-label="Улей на ${n} сот"></svg></div>
-  <div><h3>${fromVideo?'Legendary и выше · '+badge:'Что понадобится'}</h3><p>${info}</p><button class="gbUse" id="stApply">В конструктор →</button><small>Заменит текущий улей. Отмена кнопкой ↶.</small></div></div>
+  <div><h3>${fromVideo?'Legendary и выше · '+badge:'Что понадобится'}</h3><p>${info}</p>${blue?'<small>Только просмотр. Твой улей не изменится.</small>':'<button class="gbUse" id="stApply">В конструктор →</button><small>Заменит текущий улей. Отмена кнопкой ↶.</small>'}</div></div>
   <details><summary>Состав · не хватает ${missing.reduce((a,b)=>a+b,0)} из ${n}</summary><p>Сравнение с конструктором по видам. Минус показывает, сколько пчёл не хватает. Звёзды здесь не учитываются.</p><div class="gbCompare">${names}</div></details>
   <aside>Уже собрал своих пчёл? Помощник может переставить их без замен, сохранив Gifted, предметы и мутации.<br><button id="stMine">Переставить моих пчёл</button></aside></section>
-  <section><h2>${tips[0]}</h2><p>${tips[1]}</p>${video(26,'Порядок покупок · 0:26')}</section></div>
+  <section><h2>${tips[0]}</h2><p>${tips[1]}</p>${blue?'':video(26,'Порядок покупок · 0:26')}</section></div>
   <div><section><h2>Активные комбо</h2><p>${combos.length?'Выбери комбо, чтобы увидеть его соты.':'Пока нет подходящей схемы. Открывай новые соты и оставляй полезных пчёл.'}</p>
   ${combos.map(x=>`<button class="stCombo" aria-pressed="false">${pattern(x,65,56)}<span>${x.name} · ${x.id}<small>${x.effect}</small><small>${desc(x)}</small></span></button>`).join('')}</section>
-  <section><h2>Что можно отложить</h2><p>Не трать билеты на попытку повторить дорогую схему. Первая покупка у Ticket Tent по гайду — Tabby, далее Cobalt и Festive. За Bear Bee гнаться не нужно.</p><p>Пока нет дорогих пчёл, держи источники Focus, Haste и Token Link. Не убирай уникальную Gifted ради дополнительного комбо.</p>${video(769,'Ивентовые пчёлы · 12:49')}</section></div></div>`
+  ${blue?'':`<section><h2>Что можно отложить</h2><p>Не трать билеты на попытку повторить дорогую схему. Первая покупка у Ticket Tent по гайду — Tabby, далее Cobalt и Festive. За Bear Bee гнаться не нужно.</p><p>Пока нет дорогих пчёл, держи источники Focus, Haste и Token Link. Не убирай уникальную Gifted ради дополнительного комбо.</p>${video(769,'Ивентовые пчёлы · 12:49')}</section>`}</div></div>`
   function paint(x){
    const lines=(x?[x]:combos).map(c=>perimeter(c.paths.find(p=>fits(h,c,p)).map(xy),c.color)).join('')
    $('stBoard').innerHTML=drawCells(ids,h,lines,false)
@@ -3118,26 +3130,31 @@ const startGuide=(()=>{
    buttons.forEach(t=>t.setAttribute('aria-pressed',String(t===b&&on)))
    paint(on?combos[i]:null)
   })
-  $('stApply').onclick=()=>{importHive(h);location.hash='builder'}
+  if($('stApply'))$('stApply').onclick=()=>{importHive(h);location.hash='builder'}
   $('stMine').onclick=()=>{location.hash='builder';$('assistantBtn').click();setReorder(true);$('moveGoal').value='count';$('moveGoal').focus()}
   function size(v){
    n=Math.min(50,Math.max(1,Math.round(+v||n)))
-   if(kind==='video'&&![25,35,45].includes(n))kind='basic'
+   if(kind!=='video'||![25,35,45].includes(n))kind=mixedBase()
    after=original=false;draw()
   }
   $('stNumber').onchange=e=>size(e.target.value)
   $('stRange').oninput=e=>$('stNumber').value=e.target.value
   $('stRange').onchange=e=>{size(e.target.value);$('stRange').focus({preventScroll:true})}
   root.querySelectorAll('.stQuick button').forEach(b=>b.onclick=()=>size(b.textContent))
+  $('mixedTargetGuide').hidden=blue;
+  $('earlyBlueGuide').hidden=!blue;
+  $('gbLibrary').hidden=blue;
   root.querySelectorAll('.stModes button').forEach(b=>b.onclick=()=>{
-   const previous=kind;kind=b.dataset.mode;after=original=false
-   if(kind==='video'&&![25,35,45].includes(n)){
-    kind=previous
-    const status=root.querySelector('.stPick')
-    status.hidden=false;status.querySelector('button').focus({preventScroll:true});return
-   }
-   draw()
-  })
+   route=b.dataset.mode;draw();
+   root.querySelector('[data-mode="'+route+'"]').focus({preventScroll:true});
+  });
+  if($('stBanana'))$('stBanana').onclick=()=>{
+   after=original=false;
+   if(kind==='video'){kind=mixedBase();draw();return;}
+   if([25,35,45].includes(n)){kind='video';draw();return;}
+   const status=root.querySelector('.stPick');
+   status.hidden=false;status.querySelector('button').focus({preventScroll:true});
+  };
   root.querySelectorAll('.stPick button').forEach(b=>b.onclick=()=>{kind='video';size(b.textContent)})
   if($('stFlip'))$('stFlip').onclick=()=>{original=!original;draw()}
   if($('stEgg'))$('stEgg').onclick=()=>{after=!after;original=false;draw()}
@@ -3146,10 +3163,9 @@ const startGuide=(()=>{
   if(!started){const current=hive.filter(Boolean).length;n=current||25;kind=n<10?'rare':'basic';started=true}
   book.className='stBook'
   book.innerHTML=`<div class="gbTop"><a href="#builder">← К конструктору</a><div><a href="#guides-start" aria-current="page">Новичкам</a><a href="#guides-blue">Синий улей</a><a href="#guides-red">Красный улей</a></div></div>
-  <div class="gbHero"><div><b>ПЕРВЫЕ СОТЫ　/　MIXED HIVE</b><h1>Смешанный улей</h1><p>Укажи число открытых сот и выбери, каких пчёл можешь получить. Сверху — целевой состав по обновлённому текстовому гайду. Ниже — интерактивные доступные сборки и примеры Banana; не нужно копировать их дословно.</p></div><div>${['Cool','Basic','Rad'].map(icon).join('')}</div></div>
-  <section class="egRouteChooser"><h2>Выбери путь до SSA</h2><p>Два разных подхода к ранней игре. Для квестов выбирай смешанный, для быстрого мёда — ранний синий.</p><div><button type="button" data-eg-jump="mixedTargetGuide"><b>Смешанный</b><span>Задания и оба цвета</span></button><button type="button" data-eg-jump="earlyBlueGuide"><b>Early Blue</b><span>Мёд и быстрое получение SSA</span></button></div></section>
-  <section class="gbPath" id="mixedTargetGuide"><h2>Идеальный смешанный улей · ориентир</h2><p>Обновлено по присланному текстовому гайду. Это финальная цель для смешанной сборки, не требование для каждой стадии и каждого количества сот.</p><div class="gbCore" style="grid-template-columns:repeat(auto-fit,minmax(104px,1fr))">${[['Baby','3–4','Baby Love'],['Music','3–4','Melody / Focus'],['Frosty','4–5','Blue Boost'],['Shy','4–5','Red Boost'],['Ninja','4–5','Haste']].map(([b,n,t])=>`<div>${icon(b)}<strong>${n}</strong>${t}</div>`).join('')}</div>${mixedHiveTargetGuide.map(([t,d],i)=>`<details ${i===0?'open':''}><summary>${t.replace('Смешанный улей · ','')}</summary><p>${d}</p></details>`).join('')}</section>
+  <div class="gbHero"><div><b>ПЕРВЫЕ СОТЫ　/　ДО SSA</b><h1>Ранний улей</h1><p>Укажи открытые соты и выбери стратегию: Mixed Hive для квестов на оба цвета или Early Blue для сбора мёда. На каждой вкладке есть пример улья; переключение не изменит твою сборку.</p></div><div>${['Cool','Basic','Rad'].map(icon).join('')}</div></div>
   <div id="startRoot"></div>
+  <section class="gbPath" id="mixedTargetGuide"><h2>Идеальный смешанный улей · ориентир</h2><p>Обновлено по присланному текстовому гайду. Это финальная цель для смешанной сборки, не требование для каждой стадии и каждого количества сот.</p><div class="gbCore" style="grid-template-columns:repeat(auto-fit,minmax(104px,1fr))">${[['Baby','3–4','Baby Love'],['Music','3–4','Melody / Focus'],['Frosty','4–5','Blue Boost'],['Shy','4–5','Red Boost'],['Ninja','4–5','Haste']].map(([b,n,t])=>`<div>${icon(b)}<strong>${n}</strong>${t}</div>`).join('')}</div>${mixedHiveTargetGuide.map(([t,d],i)=>`<details ${i===0?'open':''}><summary>${t.replace('Смешанный улей · ','')}</summary><p>${d}</p></details>`).join('')}</section>
   <section class="gbPath" id="earlyBlueGuide"><div class="egGuideHead"><div><small>ПУТЬ ДО SSA · 23.11.2026</small><h2>Early Blue · быстрый старт в синий</h2></div><a href="https://docs.google.com/document/d/1TP25568J1xEe5w7NNZQNRHfDQ4ONf4v1bkqaze4bzD4/edit?usp=drivesdk" rel="noopener" target="_blank">Оригинал ↗</a></div>
   <p>Early Game Hive Guide v1.0.1 · Alexgadukyanking. От первых сот до Pop Star: отдельная стратегия для новых соло-игроков, ориентированная на мёд, а не на все квесты сразу.</p><div class="egStageRow">
   <button type="button" data-eg-open="1">Старт / 25+</button><button type="button" data-eg-open="2">35+ сот</button><button type="button" data-eg-open="3">До Star Eggs</button><button type="button" data-eg-open="4">После Star Eggs</button></div>
@@ -3164,7 +3180,6 @@ const startGuide=(()=>{
    ['Когда выбрать цвет','Смешанный состав помогает выполнять задания на разные цвета. Banana рекомендует первым специализированным ульем синий. С Pop Star переходи в раздел «Синий улей».',1075]
   ].map(([t,p,time])=>`<details><summary>${t}</summary><p>${p}</p>${video(time,'Глава Banana')}</details>`).join('')}</section>`
   draw()
-  book.querySelectorAll('[data-eg-jump]').forEach(btn=>btn.onclick=()=>book.querySelector('#'+btn.dataset.egJump)?.scrollIntoView({behavior:'smooth',block:'start'}))
   book.querySelectorAll('[data-eg-open]').forEach(btn=>btn.onclick=()=>{const el=book.querySelector('[data-eg-index="'+btn.dataset.egOpen+'"]');if(el){el.open=true;el.scrollIntoView({behavior:'smooth',block:'center'})}})
  }
 })()
