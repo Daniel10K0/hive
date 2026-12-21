@@ -1639,18 +1639,26 @@ header nav .end{display:inline-flex}
 #alarmInstall a,#alarmMode{color:#8fe5cb}#alarmInstall ol{padding-left:20px;overflow-wrap:anywhere}
 
 /* Quests and market use the existing notebook palette. Independent selectors preserve builder & calculators. */
-#home nav :is(#questLink,#valuesLink){display:inline-flex;color:#d9ece7;gap:5px}
-#home nav :is(#questLink,#valuesLink)[aria-current]{color:#ffcb6b}
-#home nav :is(#questLink,#valuesLink) svg{color:#ffcb6b}
+#home nav :is(#questLink,#valuesLink){display:inline-flex}
+#home nav :is(#questLink,#valuesLink) .glyph{color:#ffcb6b}
 @media(min-width:741px){
  #home nav .end{display:none}
- #home nav{flex-wrap:wrap;height:auto;min-height:64px;row-gap:2px;justify-content:center;gap:clamp(7px,1vw,14px)}
- #home nav :is(#questLink,#valuesLink){font-size:12px}
- #home nav :is(#questLink,#valuesLink) svg{display:none}
+ #home nav{flex-wrap:wrap;height:auto;min-height:64px;row-gap:2px;justify-content:space-between;column-gap:8px;padding-inline:14px}
+ #home nav a:not(.brandHome){min-height:44px}
+}
+@media(min-width:741px) and (max-width:1099px){
+ #home nav{justify-content:center;column-gap:10px;padding-block:4px}
+ #home nav a:not(.brandHome),#home nav #ahLink{font-size:12px}
+ #home nav a:not(.brandHome) .glyph{display:none}
+}
+@media(min-width:1100px){
+ #home nav{height:64px;flex-wrap:nowrap}
+ #home nav a:not(.brandHome),#home nav #ahLink{font-size:clamp(12px,1.12vw,14px);gap:6px}
+ #home nav a:not(.brandHome) .glyph{width:16px;height:16px}
 }
 @media(max-width:740px){
- #home nav{grid-template-rows:55px 51px 40px 40px}
- #home nav :is(#questLink,#valuesLink){grid-row:4;justify-content:center;gap:5px;font-size:12px;padding:0;border-top:1px solid #2c4546}
+ #home nav{grid-template-rows:55px 51px 40px 44px}
+ #home nav :is(#questLink,#valuesLink){grid-row:4;justify-content:center;gap:6px;font-size:12px;padding:0;border-top:1px solid #2c4546}
  #home nav #questLink{grid-column:1/3}
  #home nav #valuesLink{grid-column:3/6}
 }
@@ -1801,15 +1809,20 @@ header nav .end{display:inline-flex}
 #home nav #siteUpdatesLink:focus-visible{outline:2px solid #ffdf9f;outline-offset:3px}
 #home nav #siteUpdatesLink[aria-current]::before{display:none}
 @media(max-width:740px){#home nav #siteUpdatesLink{grid-row:1;grid-column:3/6;justify-self:end}}
+.suPatch{margin:8px 0 12px;scroll-margin-top:12px}
+.suPatch>summary{color:#a5e5d4;width:fit-content;cursor:pointer;padding:7px 0;font-weight:700;font-size:13px}
+.suPatch>summary:focus-visible{outline:2px solid #ffd483;outline-offset:3px}
+.suPatch .suPatchBody{margin:5px 0 0;padding:14px;border:0;background:#0d2223;box-shadow:none}
+.suPatch .suPatchBody .ptrActions{margin-top:0}
 .siteUpdates{margin:0 0 16px;border:1px solid #365754;border-radius:12px;background:#10292a;color:#c7e0d9;scroll-margin-top:12px}
 .siteUpdates>summary{display:flex;align-items:center;gap:12px;min-height:44px;padding:8px 14px;cursor:pointer;list-style:none;border-radius:12px;box-sizing:border-box}
 .siteUpdates>summary::-webkit-details-marker{display:none}.siteUpdates>summary::after{content:"▾";margin-left:auto;color:#ffd483}.siteUpdates[open]>summary::after{content:"▴"}
 .siteUpdates>summary:hover{background:#183838}.siteUpdates>summary:focus-visible{outline:2px solid #ffd483;outline-offset:2px}
 .suTitle{display:inline-flex;align-items:center;gap:8px;color:#ffe1a0;font-size:14px;font-weight:800;white-space:nowrap}.suDot{width:7px;height:7px;border-radius:50%;background:#ffc76d}
 .suLatest{display:flex;gap:8px;align-items:baseline;font-size:12px;line-height:1.35}.suLatest time,.suHistory time{color:#8fbbb2;white-space:nowrap;font-size:12px}
-.suHistory{padding:0 14px 10px}.suHistory article{display:grid;grid-template-columns:92px 1fr;gap:9px;padding:9px 0;border-top:1px solid #2d4947;font-size:13px;line-height:1.45}
+.suHistory{padding:0 14px 10px}.suHistory>article{display:grid;grid-template-columns:92px 1fr;gap:9px;padding:9px 0;border-top:1px solid #2d4947;font-size:13px;line-height:1.45}
 .suHistory a{color:#a5e5d4;text-underline-offset:2px}.suLabel{padding:9px 0 5px;color:#ffe1a0;font-size:11px;font-weight:800;letter-spacing:.07em;text-transform:uppercase}.suHistory .suGame{grid-template-columns:125px 1fr}.suHistory .suGame time{color:#ffd483}
-@media(max-width:520px){.siteUpdates>summary{gap:8px;padding:8px 10px}.suLatest{flex-wrap:wrap;gap:2px 6px}.suHistory article,.suHistory .suGame{grid-template-columns:1fr;gap:3px}}
+@media(max-width:520px){.siteUpdates>summary{gap:8px;padding:8px 10px}.suLatest{flex-wrap:wrap;gap:2px 6px}.suHistory>article,.suHistory .suGame{grid-template-columns:1fr;gap:3px}}
 /* Site-wide search: a compact, independent launcher, with a single keyboard-accessible overlay. */
 #gsStrip{width:100%;max-width:1264px;margin:0 auto;padding:0 32px 10px;display:flex;justify-content:center;box-sizing:border-box}
 #gsLaunch{display:flex;align-items:center;gap:10px;width:min(100%,760px);min-height:40px;padding:8px 13px;border:1px solid #446360;border-radius:12px;background:#133032;color:#cfe2df;cursor:text;text-align:left;font:inherit}
@@ -1891,38 +1904,16 @@ header nav .end{display:inline-flex}
  <summary><span class="suTitle"><span class="suDot" aria-hidden="true"></span>Что нового</span><span class="suLatest"><time datetime="2026-12-22" title="Дата записи">22 дек.</time><span>В игре · PTR: Hive Combos в Robo и Retro</span></span></summary>
  <div class="suHistory">
   <article class="suGame"><time datetime="2026-12-22" title="Дата записи">22 декабря · PTR</time><div><strong>Hive Combos в Robo Bear Challenge и Retro Swarm Challenge.</strong> В обоих испытаниях появился интерфейс комбо, а их бонусы работают во время забега.</div></article>
-  <article class="suGame"><time datetime="2026-12-20">20 декабря · PTR</time><div><a href="#ptr-update">204 комбо в тестовом мире</a>. Добавлены Dazzling Drain и Fleeting Marks, изменены 10 старых комбо. В основной игре этот патч пока не подтверждён. <a href="https://www.roblox.com/games/3719762683/" target="_blank" rel="noopener">Тестовый мир ↗</a></div></article>
-  <div class="suLabel">На сайте</div>
-  <article><time datetime="2026-12-22">22 декабря</time><div><a href="#guides-start">Ранние сборки</a> теперь в двух вкладках, с пчёлами на схеме. <a href="#builder">ПКМ рисует ластиком</a> на ПК. В гайде новичка и профиле подробности свёрнуты.</div></article>
-  <article><time datetime="2026-12-21">21 декабря</time><div><a href="#my-hive">Мой улей</a> сохраняет прогресс и подсказывает следующий шаг. Обновлён <a href="#guides-blue">синий гайд</a>; добавлены портреты в <a href="#quests">квестах</a> и иконки в <a href="#values">ценах</a>.</div></article>
-  <article><time datetime="2026-12-21">21 декабря</time><div>Появился Hive AI. Поиск по сайту открывается кнопкой в шапке или через Ctrl+K.</div></article>
- </div>
-</details>
-<section id="builder" aria-labelledby="builderTitle">
-<div class="workTitle"><h1 id="builderTitle" data-glyph="bee">Конструктор улья</h1>
-<button id="how" title="Как собрать улей" aria-label="Как собрать улей" data-glyph="help"></button>
-<div class="quickGuides"><a href="#guides-start" data-glyph="book">Новичкам</a><button id="bananaBtn" data-glyph="play">Архив Banana</button><button id="ptrBtn" data-glyph="ai" title="Что нового на тестовом сервере">PTR · 204 комбо</button></div></div>
-<div class="builder">
-<div class="bar">
-<button id="blueBtn" data-glyph="layers">Готовые сборки</button><button id="assistantBtn" data-glyph="ai">ИИ-помощник</button>
-<div class="history"><button id="undo" data-glyph="undo" title="Отменить (Ctrl + Z)" aria-label="Отменить"></button><button id="redo" data-glyph="redo" title="Повторить (Ctrl + Y)" aria-label="Повторить"></button>
-<button id="clear" data-glyph="bin" title="Очистить улей" aria-label="Очистить улей"></button></div>
-<button title="Поделиться" id="share" data-glyph="share">Поделиться</button><button title="Мои сборки" id="saves" data-glyph="save">Мои сборки</button>
-</div>
-<div class="work"><div class="left">
-<div id="counts" aria-live="polite"></div><div class="board" id="board"></div><div id="inspect"></div>
-</div><div class="panel"><div class="tabs" id="tabs"></div><div id="body"></div></div></div>
-</div></section>
-<section id="ptr-update" aria-labelledby="ptrUpdateTitle" class="ptrRelease">
- <p class="ptrEyebrow">PUBLIC TEST REALM · 18–20 ДЕКАБРЯ 2026</p>
- <h2 id="ptrUpdateTitle">Что нового в Hive Combos</h2>
- <p class="ptrLead">В каталоге уже <b>204 схемы</b>. Это срез тестового мира Onett, а не патч основной игры. На 21 декабря (МСК) Roblox показывал обновление PTR от 20 декабря, а последнюю публикацию основной игры — от 21 ноября.</p>
+  <article class="suGame"><time datetime="2026-12-20">20 декабря · PTR</time><div><strong>204 комбо в тестовом мире.</strong> Добавлены Dazzling Drain и Fleeting Marks, изменены 10 старых комбо. В основной игре этот патч пока не подтверждён. <a href="https://www.roblox.com/games/3719762683/" target="_blank" rel="noopener">Тестовый мир ↗</a></div></article>
+  <details id="ptr-update" class="suPatch">
+   <summary>Подробности PTR · 18–20 декабря</summary>
+   <div class="ptrRelease suPatchBody">
  <div class="ptrActions"><button type="button" class="primary" data-ptr-filter="latest20">2 новых схемы · 20.12</button><button type="button" data-ptr-filter="rebalance20">10 правок · 20.12</button><a href="#banana-red">Красные комбо Banana ↓</a></div>
  <div class="ptrPatchGrid">
   <article><h3>Комбо, лобы и награды</h3><p>18 декабря каталог вырос со 125 до 200, 19 декабря добавили <b>Lobflation</b> и <b>Cool Catchers</b>. Тогда обновили 13 схем. 20 декабря появились <b>Dazzling Drain (HC505)</b> и <b>Fleeting Marks (HC506)</b> и ещё 10 изменений: 3 перестановки фигур и 7 правок эффектов. При открытии комбо дают разовую награду; у значка Hive Combo каждый ранг добавляет +10% Lob Pollen.</p><p>20 декабря Cosmic Coconuts уменьшили до 50% шанса Shooting Star, Forever Young получил ×0,75 к длительности Inspire и размеру лобов, Better Off Alone — 5% вместо 10% для прежних бонусов, плюс новые бонусы. У лобов в новой демоверсии два базовых отскока; дополнительные берутся из комбо. В каталоге указаны именно прибавки, а не полное число отскоков.</p></article>
   <article><h3>Руны и Slot Swappers</h3><p>Посмотри фигуру руны в поле и активируй в улье действующее комбо такой же формы. В демо форма менялась примерно раз в два часа; точное время смотри в подсказке руны.</p><p>За ранги аномалий дают Slot Swapper. В тестовом магазине первая покупка стоила 5 тикетов, следующие дорожали на 5 до 100. Аномалии задуманы как основной источник.</p></article>
   <article><h3>Три аномалии</h3><ul><li><b>Rose — Rosebud Brambles:</b> защищай центральный бутон; уничтоженные заросли помогают ему расти. Сначала убирай лечащие Tenacious Brambles, следи за атакующими и подвижными вариантами. Rosebud и заросли дают Stingers; выживание даёт ранг.</li><li><b>Sunflower — лучи:</b> собирай пыльцу в белом луче, избегай красных, чтобы продвигать стадию. В демонстрации среди наград были семечки и Slot Swappers.</li><li><b>Bamboo — Bamboo Shoot:</b> выращивай побег пыльцой и поднимайся по нему. Есть разные редкости, награды идут по мере прогресса; Mythic Egg был показан как редкая тестовая награда, не гарантия.</li></ul></article>
-  <article><h3>Удобство и ограничения</h3><p>Иконки специальных Jelly и яиц показывают пчелу. Auto Jelly поддерживает выбор мутаций, а обнаружение схем отображается при прокрутке. Информация о пчеле и Beequips стала нагляднее. В PTR Robo Bear Challenge показывает, сколько пчёл ещё нужно выбрать для активации комбо в текущем забеге.</p><p>Обсуждения заданий Beesmas и BBM, будущих аномалий и дальнейшего баланса не считаем вышедшими изменениями.</p></article>
+  <article><h3>Удобство и ограничения</h3><p>Иконки специальных Jelly и яиц показывают пчелу. Auto Jelly поддерживает выбор мутаций, а обнаружение схем отображается при прокрутке. Информация о пчеле и Beequips стала нагляднее.</p><p>Обсуждения заданий Beesmas и BBM, будущих аномалий и дальнейшего баланса не считаем вышедшими изменениями.</p></article>
  </div>
  <small class="ptrRefs">Источники: <a href="https://games.roblox.com/v1/games?universeIds=601130232,1289954547" target="_blank" rel="noopener">Roblox: основная игра и PTR</a> · <a href="https://hive-combos.mixante.workers.dev/" target="_blank" rel="noopener">Mixante: схемы, бонусы и награды</a> · <a href="https://youtu.be/iSeG3J-gwcc" target="_blank" rel="noopener">Banana: патч 19 декабря</a> · <a href="https://youtu.be/A0rWmhrbXWI" target="_blank" rel="noopener">Banana: руны</a> · <a href="https://youtu.be/19ofo-Kgn_U" target="_blank" rel="noopener">Decco: патч 18 декабря</a> · <a href="https://x.com/BeeSwarmLeaks" target="_blank" rel="noopener">демонстрации Bee Swarm Leaks</a></small>
  <div id="banana-red" class="ptrRed">
@@ -1937,7 +1928,30 @@ header nav .end{display:inline-flex}
   <div class="ptrActions"><button type="button" data-ptr-filter="banana">Комбо из разбора в каталоге</button></div>
   <div class="ptrRedCards" id="ptrRedCards"></div>
  </div>
-</section>
+   </div>
+  </details>
+  <div class="suLabel">На сайте</div>
+  <article><time datetime="2026-12-22">22 декабря</time><div><a href="#guides-start">Ранние сборки</a> теперь в двух вкладках, с пчёлами на схеме. <a href="#builder">ПКМ рисует ластиком</a> на ПК. В гайде новичка и профиле подробности свёрнуты.</div></article>
+  <article><time datetime="2026-12-21">21 декабря</time><div><a href="#my-hive">Мой улей</a> сохраняет прогресс и подсказывает следующий шаг. Обновлён <a href="#guides-blue">синий гайд</a>; добавлены портреты в <a href="#quests">квестах</a> и иконки в <a href="#values">ценах</a>.</div></article>
+  <article><time datetime="2026-12-21">21 декабря</time><div>Появился Hive AI. Поиск по сайту открывается кнопкой в шапке или через Ctrl+K.</div></article>
+ </div>
+</details>
+<section id="builder" aria-labelledby="builderTitle">
+<div class="workTitle"><h1 id="builderTitle" data-glyph="bee">Конструктор улья</h1>
+<button id="how" title="Как собрать улей" aria-label="Как собрать улей" data-glyph="help"></button>
+<div class="quickGuides"><a href="#guides-start" data-glyph="book">Новичкам</a></div></div>
+<div class="builder">
+<div class="bar">
+<button id="blueBtn" data-glyph="layers">Готовые сборки</button><button id="assistantBtn" data-glyph="ai">ИИ-помощник</button>
+<div class="history"><button id="undo" data-glyph="undo" title="Отменить (Ctrl + Z)" aria-label="Отменить"></button><button id="redo" data-glyph="redo" title="Повторить (Ctrl + Y)" aria-label="Повторить"></button>
+<button id="clear" data-glyph="bin" title="Очистить улей" aria-label="Очистить улей"></button></div>
+<button title="Поделиться" id="share" data-glyph="share">Поделиться</button><button title="Мои сборки" id="saves" data-glyph="save">Мои сборки</button>
+</div>
+<div class="work"><div class="left">
+<div id="counts" aria-live="polite"></div><div class="board" id="board"></div><div id="inspect"></div>
+</div><div class="panel"><div class="tabs" id="tabs"></div><div id="body"></div></div></div>
+</div></section>
+
 <section id="catalog" aria-labelledby="catalogTitle">
 <div class="workTitle"><h2 id="catalogTitle" data-glyph="combo">Каталог комбо</h2><small id="total"></small>
 <div class="legend"><span data-glyph="star">Gifted</span><span data-glyph="mutate">Мутация</span></div></div>
@@ -3057,12 +3071,6 @@ function chooseFromGuide(id){
  dlg.close();tab=2;select('combo',C.find(x=>x.id==='HC'+id));$('builder').scrollIntoView({block:'nearest'})
 }
 function openBuild(i){$('blueBtn').click();$('blueSelect').value=i;bluePreview(i);dlg.scrollTop=0}
-$('bananaBtn').onclick=()=>openBanana()
-function openPtr(){
- location.hash='#ptr-update';
- $('ptr-update').scrollIntoView({block:'start'});
-}
-$('ptrBtn').onclick=openPtr
 const redBananaRows=[[444,467,"Основа для пламени: +10% базово, Inferno бросает Rage; ещё +10% за стак Rage. При 4 стаках это +50% по этому комбо, не +50% ко всей красной пыльце."],[476,164,"Тестовый источник Inspire: Gifted Basic с Ability Rate бросают Inspire при сборе. С 20 декабря ×0,75 пыльцы, длительности Inspire и размера лобов; не переносим цифры прежнего видео в текущую версию."],[415,316,"+1 к максимуму Red Boost. В демонстрации это 11 стаков; число стаков бонуса не означает 11× пыльцы."],[339,207,"Dark Flames могут вызвать Shooting Star: шанс 5–10%, растёт с уровнем пчелы. Требуется Ability Rate."],[460,363,"В видео эффект срабатывал при каждом кокосе. В актуальном каталоге от 20 декабря шанс Shooting Star при ловле кокоса — 50%."],[438,425,"Пойманный лепесток Bloom вызывает Flame; Flame не обязательно появится под игроком. Требуется Gather Amount."],[393,264,"Bloom бросает Red Boost; в показанном бусте эти токены помогают быстрее набрать Scorching Star. Альтернатива The Kindlers под другую задачу."],[390,245,"При Bear Morph работают и уникальная мгновенная конверсия, и бонус пыльцы от пламени. Оба эффекта условные."],[405,295,"Melody усиливает Super-Crit Power и может вызвать Shooting Star. Сравни затраты на три Music со своим текущим источником Melody."],[306,198,"Простой дополнительный бонус к пыльце мифических пчёл, но это не +5% ко всей пыльце."],[426,389,"За стаки Rage даёт шанс Super Crit. Ситуативно: потребуются дополнительные Rage Bee и нужные мутации."],[427,395,"Три Fire дают бонус пыльцы от огня за стаки Bomb Combo. Оцени, сколько стаков держишь в обычном фарме."],[432,403,"Дополнительные отскоки дают больше времени поймать лоб. В текущем срезе +2 отскока и +20% Lob Pollen; демонстрация была на более раннем балансе."]];
 const ptrRelease=$('ptr-update');
 ptrRelease.addEventListener('click',event=>{
@@ -3886,8 +3894,12 @@ function route(){
  }
  book.hidden=!show;builder.hidden=show||plants||auto||!!extra
  if(show){if(lastColor!==location.hash){stage=0;variant=0;placement=1}lastColor=location.hash;if(lastColor==="#guides-start")startGuide(book);else render();window.scrollTo(0,0)}
- else if(location.hash==='#site-updates'){const updates=$('site-updates');updates.open=true;updates.scrollIntoView({block:'start'})}
- else if(['#builder','#catalog','#ptr-update','#banana-red'].includes(location.hash))$(location.hash.slice(1))?.scrollIntoView()
+ else if(['#site-updates','#ptr-update','#banana-red'].includes(location.hash)){
+  $('site-updates').open=true
+  if(location.hash!=='#site-updates')$('ptr-update').open=true
+  $(location.hash.slice(1)).scrollIntoView({block:'start'})
+ }
+ else if(['#builder','#catalog'].includes(location.hash))$(location.hash.slice(1))?.scrollIntoView()
 }
 window.hiveGuideNotes=[
  ...[pathBlue,pathRed].flatMap((branches,i)=>branches.flatMap((m,j)=>{
