@@ -1796,6 +1796,15 @@ header nav .end{display:inline-flex}
 
 #fieldbook .stModes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}#fieldbook .stModes button{width:100%}#fieldbook :is(#mixedTargetGuide,#earlyBlueGuide,#gbLibrary)[hidden]{display:none!important}.stExamples{margin:8px 0}
 .compactDetail>summary{cursor:pointer;color:#ffdc91;font-weight:750;padding:7px 0}.mhPage .compactDetail{margin:0 0 12px}.compactDetail>summary:focus-visible{outline:2px solid #ffdc91;outline-offset:3px}
+.siteUpdates{margin:0 0 16px;border:1px solid #365754;border-radius:12px;background:#10292a;color:#c7e0d9;scroll-margin-top:12px}
+.siteUpdates>summary{display:flex;align-items:center;gap:12px;min-height:44px;padding:8px 14px;cursor:pointer;list-style:none;border-radius:12px;box-sizing:border-box}
+.siteUpdates>summary::-webkit-details-marker{display:none}.siteUpdates>summary::after{content:"▾";margin-left:auto;color:#ffd483}.siteUpdates[open]>summary::after{content:"▴"}
+.siteUpdates>summary:hover{background:#183838}.siteUpdates>summary:focus-visible{outline:2px solid #ffd483;outline-offset:2px}
+.suTitle{display:inline-flex;align-items:center;gap:8px;color:#ffe1a0;font-size:14px;font-weight:800;white-space:nowrap}.suDot{width:7px;height:7px;border-radius:50%;background:#ffc76d}
+.suLatest{display:flex;gap:8px;align-items:baseline;font-size:12px;line-height:1.35}.suLatest time,.suHistory time{color:#8fbbb2;white-space:nowrap;font-size:12px}
+.suHistory{padding:0 14px 10px}.suHistory article{display:grid;grid-template-columns:92px 1fr;gap:9px;padding:9px 0;border-top:1px solid #2d4947;font-size:13px;line-height:1.45}
+.suHistory a{color:#a5e5d4;text-underline-offset:2px}.suLabel{padding:9px 0 5px;color:#ffe1a0;font-size:11px;font-weight:800;letter-spacing:.07em;text-transform:uppercase}.suHistory .suGame{grid-template-columns:125px 1fr}.suHistory .suGame time{color:#ffd483}
+@media(max-width:520px){.siteUpdates>summary{gap:8px;padding:8px 10px}.suLatest{flex-wrap:wrap;gap:2px 6px}.suHistory article,.suHistory .suGame{grid-template-columns:1fr;gap:3px}}
 /* Site-wide search: a compact, independent launcher, with a single keyboard-accessible overlay. */
 #gsStrip{width:100%;max-width:1264px;margin:0 auto;padding:0 32px 10px;display:flex;justify-content:center;box-sizing:border-box}
 #gsLaunch{display:flex;align-items:center;gap:10px;width:min(100%,760px);min-height:40px;padding:8px 13px;border:1px solid #446360;border-radius:12px;background:#133032;color:#cfe2df;cursor:text;text-align:left;font:inherit}
@@ -1872,6 +1881,16 @@ header nav .end{display:inline-flex}
  <div id="qpSamples" aria-label="Примеры вопросов"><button type="button">30 пчёл, что купить дальше?</button><button type="button">Куда потратить второй лепесток?</button><button type="button">Есть Pop Star. Что дальше?</button></div>
  <a href="#builder">К конструктору ↓</a>
 </section>
+<details id="site-updates" class="siteUpdates">
+ <summary><span class="suTitle"><span class="suDot" aria-hidden="true"></span>Что нового</span><span class="suLatest"><time datetime="2026-12-20">20 дек.</time><span>В игре · PTR: 2 новых комбо, 10 правок</span></span></summary>
+ <div class="suHistory">
+  <article class="suGame"><time datetime="2026-12-20">20 декабря · PTR</time><div><a href="#ptr-update">204 комбо в тестовом мире</a>. Добавлены Dazzling Drain и Fleeting Marks, изменены 10 старых комбо. В основной игре этот патч пока не подтверждён. <a href="https://www.roblox.com/games/3719762683/" target="_blank" rel="noopener">Тестовый мир ↗</a></div></article>
+  <div class="suLabel">На сайте</div>
+  <article><time datetime="2026-12-22">22 декабря</time><div><a href="#guides-start">Ранние сборки</a> теперь в двух вкладках, с пчёлами на схеме. <a href="#builder">ПКМ рисует ластиком</a> на ПК. В гайде новичка и профиле подробности свёрнуты.</div></article>
+  <article><time datetime="2026-12-21">21 декабря</time><div><a href="#my-hive">Мой улей</a> сохраняет прогресс и подсказывает следующий шаг. Обновлён <a href="#guides-blue">синий гайд</a>; добавлены портреты в <a href="#quests">квестах</a> и иконки в <a href="#values">ценах</a>.</div></article>
+  <article><time datetime="2026-12-21">21 декабря</time><div>Появился Hive AI. Поиск по сайту открывается кнопкой в шапке или через Ctrl+K.</div></article>
+ </div>
+</details>
 <section id="builder" aria-labelledby="builderTitle">
 <div class="workTitle"><h1 id="builderTitle" data-glyph="bee">Конструктор улья</h1>
 <button id="how" title="Как собрать улей" aria-label="Как собрать улей" data-glyph="help"></button>
