@@ -1,0 +1,5 @@
+# Hive AI
+Server: Cloudflare Worker hive-ai, free plan, model @cf/google/gemma-4-26b-a4b-it. Public endpoint /chat accepts JSON {messages,context}; /health reports bindings. No API credentials in HTML. Rate limiter binding RATE: 8 requests/60 seconds per connecting IP per location, plus free account quota. AI binding AI. Version 0132a59a. Both Cloudflare bindings are required, fail closed. No paid upgrade or card added.
+Site uses local search corpus for relevant context, sends only conversation and selected public guide fragments to the server after submission. Answers generated, not canned; the site displays links to the passed material. No live web search. Users see this disclosure in UI.
+Worker source included in hive-ai-worker.mjs; deploy in Cloudflare Dashboard under hive-ai, preserving AI and RATE bindings. Do not put access tokens in the repo.
+Tests: actual model gave general physics answer, Star Treat/Photon choice with supplied context, follow-up Bear Bee in Playground. Public endpoint returned 200 for general and game prompts. Local browser tested search coexistence, request history, reference retrieval, safe text and mobile layout. 
