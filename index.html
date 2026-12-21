@@ -3903,7 +3903,45 @@ if(b)select('bee',b)
 else if(j!=null){select('combo',C[j]);$('builder').scrollIntoView({block:'nearest'})}
 else place(+i)
 })
-$('board').oncontextmenu=e=>{e.preventDefault();let i=e.target.closest('[data-slot]')?.dataset.slot;if(i!=null){let h=hive.slice();h[i]=null;commit(h)}}
+// Mouse-only erase gesture; one undo restores the entire stroke.
+const mouseEraser=matchMedia('(hover: hover) and (pointer: fine)');
+let eraseStroke=null;
+function eraseAt(e){
+ const stroke=eraseStroke,dx=e.clientX-stroke.x,dy=e.clientY-stroke.y;
+ const steps=Math.max(1,Math.ceil(Math.hypot(dx,dy)/5)),boardEl=$('board'),h=hive.slice();
+ let changed=false;
+ for(let k=1;k<=steps;k++){
+  const cell=document.elementFromPoint(stroke.x+dx*k/steps,stroke.y+dy*k/steps)?.closest('[data-slot]');
+  if(!cell||!boardEl.contains(cell))continue;
+  const i=+cell.dataset.slot;
+  if(h[i]){h[i]=null;changed=true}
+ }
+ stroke.x=e.clientX;stroke.y=e.clientY;
+ if(changed){
+  if(!stroke.changed){stroke.changed=true;commit(h)}
+  else{hive=h;refresh()}
+ }
+}
+const stopErase=()=>{eraseStroke=null};
+$('board').addEventListener('pointerdown',e=>{
+ if(e.pointerType!=='mouse'||e.button!==2||!mouseEraser.matches||!(e.buttons&2)||(e.buttons&1)||!e.target.closest('[data-slot]'))return;
+ e.preventDefault();
+ eraseStroke={id:e.pointerId,x:e.clientX,y:e.clientY,changed:false};eraseAt(e);
+});
+document.addEventListener('pointermove',e=>{
+ if(eraseStroke?.id!==e.pointerId)return;
+ if(!(e.buttons&2)||(e.buttons&1)||!mouseEraser.matches){stopErase();return}
+ eraseAt(e);
+});
+for(const event of ['pointerup','pointercancel'])document.addEventListener(event,e=>{if(eraseStroke?.id===e.pointerId)stopErase()});
+window.addEventListener('blur',stopErase);
+window.addEventListener('hashchange',stopErase);
+$('board').oncontextmenu=e=>{
+ e.preventDefault();
+ if(mouseEraser.matches&&e.button===2&&(!e.pointerType||e.pointerType==='mouse'))return;
+ let i=e.target.closest('[data-slot]')?.dataset.slot;
+ if(i!=null){let h=hive.slice();h[i]=null;commit(h)}
+};
 $('undo').onclick=()=>{if(past.length){future.push(hive);hive=past.pop();refresh()}}
 $('redo').onclick=()=>{if(future.length){past.push(hive);hive=future.pop();refresh()}}
 $('clear').onclick=()=>{swap=-1;commit(empty())}
