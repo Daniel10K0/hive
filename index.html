@@ -1749,6 +1749,21 @@ header nav .end{display:inline-flex}
 .hxQuestPage .hxNpcImage,.hxQuestPage .hxNpcAll{width:44px;height:44px}
 .hxQuestPage .hxNpcTile small{font-size:10px}
 }
+
+.hxMarketLabel{display:flex;align-items:center;gap:12px;min-width:0;text-align:left}
+.hxMarketTitle{display:block;min-width:0;overflow-wrap:anywhere;line-height:1.35}
+.hxMarketTitle b{font-size:clamp(13px,1vw,15px)}
+.hxMarketTitle small{display:block;color:#b4d2cc;margin-top:3px;font-size:12px;font-weight:500}
+.hxMarketIcon{flex:0 0 56px;height:56px;display:grid;place-items:center;position:relative;overflow:hidden;border:1px solid #5b807d;border-radius:12px;background:radial-gradient(circle at 50% 30%,#47736e,#254946 65%,#1d3b39);box-shadow:inset 0 0 0 1px #ffffff10;isolation:isolate}
+.hxMarketIcon img{width:48px;height:48px;display:block;object-fit:contain;filter:drop-shadow(0 2px 2px #091a1a66);grid-area:1/1}
+.hxMarketIconFallback{font-size:22px;color:#98b9ad;grid-area:1/1;font-weight:400}
+.hxMarketIcon [hidden]{display:none!important}
+.hxMarketDetails>summary .hxBadge{flex:none;white-space:nowrap;transition:background .15s}
+.hxMarketDetails>summary:hover .hxBadge{background:#7a6233}
+.hxMarketDetails[open]>summary{border-bottom:1px solid #3a6060;background:#203d3d;border-radius:12px 12px 0 0}
+#hxMarketList .hxTable td:has(.hxMarketLabel){vertical-align:middle}
+@media(max-width:520px){.hxMarketLabel{gap:9px}.hxMarketIcon{flex-basis:48px;height:48px;border-radius:10px}.hxMarketIcon img{width:42px;height:42px}.hxMarketDetails>summary{gap:6px}.hxMarketTitle small{font-size:11px}}
+
 /* Site-wide search: a compact, independent launcher, with a single keyboard-accessible overlay. */
 #gsStrip{width:100%;max-width:1264px;margin:0 auto;padding:0 32px 10px;display:flex;justify-content:center;box-sizing:border-box}
 #gsLaunch{display:flex;align-items:center;gap:10px;width:min(100%,760px);min-height:40px;padding:8px 13px;border:1px solid #446360;border-radius:12px;background:#133032;color:#cfe2df;cursor:text;text-align:left;font:inherit}
