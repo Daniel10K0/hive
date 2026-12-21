@@ -3417,7 +3417,20 @@ const layouts={
  rbc:'PPPPP PPPPP VVVVV VVVVV VVUVV XXXXX TTTTT hlMYG SeaCR tdrvw'
 }
 const routes=[['solo','transition','pre','mini','semi','full'],['bare','bare','budget','normal','rbc']]
+const blueEndgameExtra=[["Full-Diamond · Extend",{"Buoyant":16,"Tadpole":7,"Diamond":12,"Music":3},"Ninja Bubble Exhausted Bucko Looker Bumble Stubborn Cool Basic Bear Festive Puppy","Для макроса минимум с двумя готовыми Tad-алтами, Tad Sync и Glitter Extend. При одном альте сохрани Tabby вместо 12-й Diamond. Алты без материалов не гарантируют достаточного наполнения."],["Digi Comp · макрос",{"Buoyant":15,"Tadpole":7,"Diamond":13,"Music":4},"Ninja Bubble Exhausted Bucko Stubborn Bumble Basic Bear Festive Digital Puppy","Требует условий Extend, Digital с 500 Blue и 500 White Drives, минимум примерно 70–80 Glitched (желательно 120+), и рабочие паттерны Digistop для всех трёх синих полей. Без них Digital для обычного макроса не окупается."]];
 function guideHive(red,stage,variant){
+ if(!red&&stage===5&&variant>0){
+  const [,core,singles]=blueEndgameExtra[variant-1],out=Array(50).fill(null),filled=[];
+  const set=(i,b)=>{out[i]={b,g:true,m:'',q:null}};
+  // Diamond centered; remaining slots are an illustrative distribution, not the original screenshot.
+  const order=Array.from({length:50},(_,i)=>i).sort((a,b)=>{const [x,y]=xy(a),[u,v]=xy(b);return ((x-2)**2+(y-11)**2/4)-((u-2)**2+(v-11)**2/4)||a-b});
+  for(const i of order.slice(0,core.Diamond))set(i,'Diamond');
+  for(const [b,n] of Object.entries(core))if(b!=='Diamond')for(let k=0;k<n;k++)filled.push(b);
+  filled.push(...singles.split(' '));
+  const free=Array.from({length:50},(_,i)=>i).filter(i=>!out[i]).reverse();
+  if(free.length!==filled.length)throw Error('Blue guide composition count');
+  free.forEach((v,i)=>set(v,filled[i]));return out;
+ }
  let key=routes[+red][stage]
  if(!red&&stage===0&&variant)key='group'
  if(!red&&stage===3&&variant)key='honey'
@@ -3431,7 +3444,7 @@ function guideHive(red,stage,variant){
  const seen=new Set()
  return cells.map(code=>{
   if(code==='-')return null
-  const b=faces[code],g=red||stage>=3||!seen.has(b)||stage===2&&b==='Tadpole'
+  const b=faces[code],g=red||stage>=2||!seen.has(b)
   seen.add(b)
   return {b,g,m:'',q:null}
  })
@@ -3513,20 +3526,20 @@ document.querySelector('nav .end').before(link)
  const ahLink=document.createElement('a');ahLink.href='#auto-helper';ahLink.id='ahLink';ahLink.textContent='Авто-помощник';link.after(ahLink)
 const pages=[
 {
- title:'Синий улей',field:'Pine Tree Forest',passive:'Pop Star',source:'1NmaLoyxO-Lb8qTGjGNcXjC-73yInSxhsNTl2f8S4HpQ',credit:'Blue Hive Guide v1.1.1 · BSGH',
- lead:'Наполняй шары рядом с собой, лопай пузыри для Pop Star и возвращайся к улью за мёдом.',
+ title:'Синий улей',field:'Pine Tree Forest',passive:'Pop Star',source:'1NmaLoyxO-Lb8qTGjGNcXjC-73yInSxhsNTl2f8S4HpQ',credit:'Blue Hive Guide v1.1.1 · BSGH · 03.06.2026',
+ lead:'Путь от первой Pop Star до Full-Diamond. Составы BSGH — ориентиры: учитывай Gifted, биквипы, амулеты, наполнение шаров и помощников.',
  variants:[
- ['До Digital Bee',{Buoyant:18,Tadpole:10,Diamond:4,Music:3},'Ninja Bubble Exhausted Bucko Commander Looker Cool Bumble Stubborn Basic Bear Festive Tabby Gummy Puppy','Состав Pre-RBC для развитого синего улья. Buoyant дают шары, Tadpole помогают растить Pop Star, а Music поддерживают Melody.'],
- ['С Digital Bee',{Buoyant:17,Tadpole:9,Diamond:7,Music:3,Digital:1},'Ninja Bumble Basic Looker Exhausted Commander Puppy Bubble Bucko Festive Bear Gummy Tabby','Manual Mini Diamond. Начни с трёх Music. Когда шары стабильно наполняются, попробуй оставить две и добавить Diamond. Остальные слоты подбирай под свои предметы и скорость сбора.']
+ ['Pre-RBC · макрос',{Buoyant:18,Tadpole:10,Diamond:4,Music:3},'Ninja Bubble Exhausted Bucko Commander Looker Cool Bumble Stubborn Basic Bear Festive Tabby Gummy Puppy','Pre-RBC до результативных RBC-бустов (обычно уровень 16–17/18). Это идеальная база с 3 Music и нужными Beequips; без Token Link Beequip и Reindeer Antlers оставь 4 Music.'],
+ ['Manual Mini Diamond',{Buoyant:17,Tadpole:9,Diamond:7,Music:3,Digital:1},'Ninja Bumble Basic Looker Exhausted Commander Puppy Bubble Bucko Festive Bear Gummy Tabby','Manual Mini Diamond. Начни с трёх Music. Когда шары стабильно наполняются, попробуй оставить две и добавить Diamond. Остальные слоты подбирай под свои предметы и скорость сбора.']
  ],
  stages:[
  ['Переход в синий','Получи Supreme Star Amulet (SSA) с Pop Star. Открой 50 сот и постепенно замени временных пчёл на мифических. На 15–16 уровне, когда состав готов, займись Gifted.'],
  ['Порядок Gifted','Начни с одной Buoyant и одной Tadpole. Доведи число Gifted Tadpole до пяти для стабильного Baby Love. Затем чередуй 1–2 Buoyant и одну Tadpole, пока все Tadpole не станут Gifted.'],
- ['Уровни 17–18','На 17 уровне начни походы в Robo Bear Challenge за Digital Bee. Сначала прокачай White Drives, затем Blue Drives. На 18 уровне присмотрись к SSA 4/5 с Pop Star и Star Shower.']
+ ['Уровни 17–18','На 17 уровне начни походы в Robo Bear Challenge за Digital Bee. Сначала прокачай White Drives, затем Blue Drives. На 18 уровне (Diamond 19) ищи хорошую 4/5 или 5/5 двойную SSA: Pop Star + Star Shower либо Guiding Star для макроса; для ручной игры и RBC предпочтительнее Star Shower.']
  ],
- stats:['Convert Rate ×1.25','Blue Pollen +70%','Critical Chance +7%','Pollen +20%','Bee Ability Rate +7% или Bee Gather Pollen +70%'],
+ stats:['Blue Pollen до +70% · обязательно после ранней стадии','Convert Rate до ×1.25 · обязательно после ранней стадии','Bee Ability Rate до +7% · приоритет макроса','Pollen до +20%','Critical Chance до +7% · выше Pollen для ручной игры/RBC','Ручная игра/RBC: Bee Gather Pollen до +70% альтернативен Ability Rate'],
  tips:'Ставь Diamond ближе к центру, примерно в шестой ряд снизу. Buoyant и ивентовых можно сдвинуть к краям. Ради этой небольшой прибавки не стоит терять Gifted-мифика.',
- mutations:'Buoyant — Ability Rate, Tadpole и Music — Movespeed, Diamond — Convert Amount. В первую очередь смотри, успеваешь ли ты наполнять шары.',
+ mutations:'Buoyant — Ability Rate; Tadpole и Music — Movespeed; Diamond — % Convert Amount. Digital: Ability Rate для мёда, Gather Amount для RBC с прокачанными White Drives. Дорогие мутации обычно после уровня 18; Music и Diamond через Royal Jelly, Bitterberries оставь мификам и Event.',
  steps:[
  ['Держись у шаров','На Pine Tree Forest собирай пузыри и синие жетоны. Если звезда Star Shower упала далеко от шаров, продолжай сбор рядом с ними.'],
  ['Лови синие лепестки','Держись ближе к центру поля и подбирай Blooms. Поддерживай хотя бы ×1 Blue Petal, чтобы рюкзак наполнялся медленнее.'],
@@ -3568,15 +3581,16 @@ const pathBlue=[
 ['Мидгейм','Переход на мификов','Собери основу из 15 Buoyant и 10 Tadpole. Затем освобождай слоты Baby по мере появления Gifted Tadpole.',[
  ['Transition Blue',{Buoyant:15,Tadpole:10,Music:4,Baby:4},'Fuzzy Diamond Ninja Bubble Bucko Shocked Commander Looker Stubborn Cool Bumble Basic Bear Tabby Gummy Puppy Festive','Стартовая точка с одной Gifted Tadpole. В этой версии Fuzzy помогает с опылением, а Shocked даёт Haste и Token Link.']
  ],[blue.stages[1],['Замены по одной','При 2, 3, 4 и 5 Gifted Tadpole оставь соответственно 3, 2, 1 и 0 Baby. Первую освободившуюся соту обычно получает Buoyant, следующие три — Diamond.'],['Закрепи состав','С 50 пчёлами без временных замен доведи улей до 15–16 уровня. Примерно с шестой Gifted Tadpole при хороших предметах попробуй заменить Shocked на Exhausted.']],'Параллельно собирай амулеты и предметы. Если после замены пропадает Baby Love, проверь число именно Gifted Tadpole.'],
-['До Digital','Подготовка к RBC','Когда временные Baby ушли, проверь сбор на Pine Tree и подготовься к первым серьёзным заходам в Robo Bear Challenge.',[switchBlue[0]],[['SSA с одной пассивкой','Ориентир для 5/5 с Pop Star — около 7–8 T мёда на попытки. Это средний расход из гайда. Приоритеты — Convert Rate и Blue Pollen.'],['Уровни и скорость','Подними улей до 17, Diamond до 18. Для Music ищи +4 или +5 Movespeed через Royal Jelly. Затем цель — улей 18 и Diamond 19.'],blue.stages[2]],blue.tips],
-['С Digital','Manual Mini Diamond','Для ручного сбора с Digital Bee начни с семи Diamond. Добавляй их по одной, пока шары успевают наполняться.',[switchBlue[1]],[['Первые Drives','Начни с White Drives, затем переходи к Blue. Digital можно сделать Gifted сразу, но без Drives её вклад пока небольшой.'],['Настрой состав','Без помощи с опылением оставь одну Fuzzy. Если Bubble Bloat набирается легко и RBC не в приоритете, попробуй Cool вместо одной Tadpole.'],['Оцени результат','Проверь мёд после нескольких одинаковых бустов. По мере усиления амулетов и Gifted можно довести Diamond примерно до 12 вне Honeyday.']],blue.tips],
+['Pre-RBC','Подготовка к RBC','Когда временные Baby ушли, проверь сбор на Pine Tree и подготовься к первым серьёзным заходам в Robo Bear Challenge.',[switchBlue[0]],[['SSA с одной пассивкой','Ориентир для 5/5 с Pop Star — около 7–8 T мёда на попытки. Это средний расход из гайда. Приоритеты — Convert Rate и Blue Pollen.'],['Уровни и скорость','Подними улей до 17, Diamond до 18. Для Music ищи +4 или +5 Movespeed через Royal Jelly. Затем цель — улей 18 и Diamond 19.'],blue.stages[2]],blue.tips],
+['Ручной','Manual Mini Diamond','Для ручного сбора с Digital Bee начни с семи Diamond. Добавляй их по одной, пока шары успевают наполняться.',[switchBlue[1]],[['Первые Drives','Начни с White Drives, затем переходи к Blue. Digital можно сделать Gifted сразу, но без Drives её вклад пока небольшой.'],['Настрой состав','Без помощи с опылением оставь одну Fuzzy. Если Bubble Bloat набирается легко и RBC не в приоритете, попробуй Cool вместо одной Tadpole.'],['Оцени результат','Проверь мёд после нескольких одинаковых бустов. По мере усиления амулетов и Gifted можно довести Diamond примерно до 12 вне Honeyday.']],blue.tips],
 ['Лейтгейм','Semi-Diamond','После первых удачных RBC-бустов проверь, хватает ли Balloon Blessing для восьми Diamond.',[
  ['Semi-Diamond',{Buoyant:16,Tadpole:9,Diamond:8,Music:3},late,'Пример из общей прогрессии. По сравнению с Pre-RBC здесь на четыре Diamond больше, уходят две Buoyant, одна Tadpole и Gummy.']
- ],[['Порог входа','Примерный минимум Balloon Blessing — ×65. Лучше иметь запас, особенно если для следующего захода придётся менять пчёл с дорогими мутациями.'],['Проверь жетоны','Убедись, что с тремя Music сохраняются Focus и Token Link. При нехватке нужных предметов временно верни четвёртую Music.'],['Переход к Full','Сравни мёд за полный цикл, включая переработку. При Blessing около ×80 и стабильном заполнении попробуй десять Diamond.']],blue.tips],
+ ],[['Порог входа','Примерный минимум Balloon Blessing — ×65. Лучше иметь запас, особенно если для следующего захода придётся менять пчёл с дорогими мутациями.'],['Проверь жетоны','Убедись, что с тремя Music сохраняются Focus и Token Link. Три Music только при наличии Token Link Beequip и Reindeer Antlers; если хотя бы одного нет — держи четыре. При ручной игре правило другое.'],['Переход к Full','Сравни мёд за полный цикл, включая переработку. При Blessing около ×80 и стабильном заполнении попробуй десять Diamond.']],blue.tips],
 ['Эндгейм','Full-Diamond','Распредели слоты между сбором и переработкой. Здесь особенно важны уровень Diamond и высота Balloon Blessing.',[
- ['Full-Diamond · соло',{Buoyant:15,Tadpole:8,Diamond:10,Music:3},late,'Вариант без помощников для Balloon Blessing примерно ×80 и выше. При нехватке пыльцы верни одну Tadpole вместо Diamond.']
- ],[['Прокачка','После хорошей двойной SSA доведи улей до уровня 20. При нескольких Diamond держи их впереди остальных по уровню.'],['Honeyday','Двойная пыльца позволяет заменить часть пчёл для сбора на Diamond. Делай это по одной и следи за наполнением шаров.'],['Остаться или перейти','Для долгой игры в синем вкладывайся в Tide Popper и Supreme Cog. Если цель — красный, заранее отложи ресурсы на Dark Scythe и смену SSA.']],blue.tips]
+ ['Full-Diamond · соло',{Buoyant:15,Tadpole:8,Diamond:10,Music:3},late,'Самостоятельный макрос при стабильном Blessing около ×80+. Состав на 50 сот — база для проверки наполнения, а не обязательный рецепт. Без нужных Beequips держи 4 Music.']
+ ],[['Прокачка','После хорошей двойной SSA доведи улей до уровня 20. При нескольких Diamond качай их первыми (Shimmering Honey); затем Digital, если используешь, затем Tadpole при недонаполнении или Buoyant при достаточном сборе.'],['Honeyday','Двойная пыльца позволяет заменить часть пчёл для сбора на Diamond. Делай это по одной и следи за наполнением шаров.'],['Остаться или перейти','Для долгой игры в синем вкладывайся в Tide Popper и Supreme Cog. Если цель — красный, заранее отложи ресурсы на Dark Scythe и смену SSA.']],blue.tips]
 ]
+pathBlue[5][3].push(...blueEndgameExtra);
 const redStart=redGuide.stages
 const bare=['Минимум',{Spicy:11,Precise:10,Vector:9,Baby:2},'Carpenter Music Riley Rad Stubborn Basic Crimson Digital Bear','В таблице заданы 41 из 50 пчёл. Девять сот оставлены под дополнительные источники жетонов и усиления. Это основа для настройки.']
 const pathRed=[
@@ -3591,28 +3605,28 @@ const pathRed=[
 
 const blueTopics=[
 ['Как выбрать SSA и другие амулеты',[
-['Star','После первой Pop Star ищи Convert Rate и Blue Pollen вместе. Для ручной игры дальше идут Critical Chance, Pollen и Bee Ability Rate либо Bee Gather Pollen. Последняя особенно полезна в RBC.'],
-['Две пассивки','Обычно 4/5 Pop Star + Star Shower полезнее 5/5 с одной пассивкой, а 3/5 с двумя проигрывает хорошей одиночной. Исключение — очень высокие значения первых двух статов. Guiding Star тоже даёт ×1,25 вместимости.'],
+['Star','После первой Pop Star обязательно ищи Blue Pollen и Convert Rate. Для макроса ориентир Blue Pollen ≥ Convert Rate > Bee Ability Rate > Pollen ≥ Critical Chance. Для ручной игры Convert Rate ≥ Blue Pollen > Critical Chance > Pollen > Bee Ability Rate / Bee Gather Pollen; Bee Gather Pollen особенно полезен в RBC.'],
+['Две пассивки','Обычно хорошая 4/5 двойная > 5/5 одиночная Pop Star > 3/5 двойная. Для макроса Guiding Star и Star Shower дают одинаковую дополнительную вместимость (×1,25). Star Shower предпочтительна для ручной игры, RBC и Puffshrooms; Guiding Star для Retro. Не меняй хорошую Pop Star на плохие статы.'],
 ['Ant','До +3% Critical Chance, +50% Critical Power и +30% Blue Pollen. Для перемещения между полями ищи +3 Player Movespeed, для боя — +1 Bee Attack. В первых RBC пригодится White Pollen.'],
 ['Stick Bug','Ориентиры с Blue Pollen — Gold к 14 уровню, Diamond к 16. Для испытаний выбирай до +10% Bee Attack, для сбора бомбами доступно до +30% Blue Bomb Pollen.'],
 ['Cog','Gold с Blue Pollen и Bubble Pollen к 16 уровню, Diamond к 18. Ищи до +30% каждого, затем Ability Token Lifespan, Bee Attack и Instant Blue Conversion. Supreme имеет смысл при долгой игре за синий.'],
-['Moon и King Beetle','На Moon полезны до +8% Honey Per Pollen и +10% Bond From Treats. На King Beetle ищи высокий Convert Rate и +1 Bee Attack. Для RBC с Homepage пригодится Blue Flower Field.'],
+['Moon и King Beetle','На Moon полезны до +8% Honey Per Pollen и +10% Bond From Treats. На King Beetle ищи высокий Convert Rate и +1 Bee Attack. Для обычного фарма King Beetle ценен Convert Rate, при Tad Sync можно предпочесть Bamboo Field Pollen; Blue Flower Field Pollen полезен в RBC, но при синхронизации иногда вызывает переполнение.'],
 ['Shell','Цель — +4–5% Pollen. Для испытаний пригодятся Convert Amount и Dandelion Field, для заданий на белую пыльцу и слизь — Sunflower. Оставь этот амулет напоследок.']]],
 ['Beequips · кому что надевать',[
 ['Две Pinecone','Одна идёт Bear, другая Bumble. Ищи Pine Tree Capacity и Pine Tree Pollen, ориентир по пыльце — от 10%. На Bear полезна ещё и Ability Rate. Во время сильного буста особенно ценна вместимость.'],
 ['Diamond','Две Elf Cap с Honey at Hive и Candy Ring усиливают переработку. Snow Tiara добавляет Blue Field Capacity, Autumn Sunhat даёт вместимость, Rose Headband усиливает Convert Amount самой пчелы. Распредели их между разными Diamond.'],
 ['Bubble и Bucko','Camphor Lip Balm на Bubble усиливает Bubble Pollen. Для Bucko ищи Toy Drum с Haste и Bee Ability Pollen.'],
 ['Focus и Token Link','Reindeer Antlers превращают Puppy в источник Focus. Bead Lizard с Token Link надевай на Basic или редкую пчелу. Paperclip с этой способностью можно дать Stubborn.'],
-['Проверь частоту жетонов','У развитого улья ориентир — 5–6 источников Focus и столько же Token Link. Без особых предметов четыре Music с Looker и Commander закрывают Focus, а с Exhausted дают пять Token Link. Для ручного сбора можно снизить число Music, если Melody держится.']]],
+['Проверь частоту жетонов','У развитого макро-улья цель 5–6 источников Focus и 5–6 Token Link, 3–4 Melody, 2–3 Haste. По умолчанию 4 Music. Только с Token Link Beequip и Reindeer Antlers допустимы 3 Music; ручной игрок начинает с 3, опытный может протестировать 2.']]],
 ['Уровни, Gifted и мутации',[
 ['Кому дать уровень','Если Diamond несколько, качай их первыми ради Shimmering Honey. Следом Digital. Не хватает пыльцы в шарах — приоритет Tadpole, хватает — Buoyant. Для Fuzzy заметные рубежи на 15 и 20 уровнях.'],
-['Gifted','Сначала Buoyant и Tadpole, затем доведи Gifted Tadpole до пяти. Дальше чередуй 1–2 Buoyant с одной Tadpole. Когда все Tadpole стали Gifted, закончи Buoyant. На Star Treat можно копить билеты, ориентир гайда для остановки покупок — около 4 T за 500 билетов.'],
+['Gifted','Сначала по одной Buoyant и Tadpole. Если не хватает опыления в группе — Gifted Fuzzy. Убирай Baby по мере одаривания Tadpole: пять Gifted Tadpole позволяют убрать все четыре Baby при исходной одной. Для более стабильного Baby Love продолжай одаривать Tadpole, чередуя 1–2 Buoyant с одной Tadpole; затем закончи Buoyant. На Star Treat можно копить билеты, ориентир гайда для остановки покупок — около 4 T за 500 билетов.'],
 ['Bitterberries','Для ручной игры порядок такой — Digital, Bear, Puppy, Tadpole, Buoyant, Tabby, Festive. Для Bear, Festive и Tabby интересна Ability Rate.'],
 ['Royal Jelly','Сначала Music на скорость, затем Diamond на Convert Amount. По оценке авторов, Gifted Diamond с нужной мутацией может стоить от 40 T за пчелу. После 20 уровня займись источниками Focus, Token Link и Haste.']]],
 ['Экипировка, нектары и плантеры',[
 ['Tide Popper или Petal Planter','Оба требуют Swirled Wax. Если собираешься играть за синий после 20 уровня и умеешь поддерживать усиление инструмента, бери Tide Popper. В остальных случаях начни с Petal Planter.'],
 ['Плантеры и нектар','Hydroponic бери при наличии материалов, но учти расход Caustic Wax, если планируешь красный. Heat-Treated обычно оставляют последним из трёх. К бусту накопи Nectar Vials. Offline Voucher можно получить обменом.'],
-['Coconut Belt и Gummy Boots','Пояс даёт прибавку к вместимости и усиливает Gifted Bee Pollen. Если не ходишь регулярно на R25, пояс важнее сапог. Для частых R25 сапоги можно взять раньше.'],
+['Coconut Belt и Gummy Boots','Пояс даёт прибавку к вместимости и усиливает Gifted Bee Pollen. Coconut Belt бери, когда можешь. Gummy Boots невысокого приоритета: часто выгоднее сначала Tide Popper/Petal Planter; обычно сапоги можно отложить до уровня 20, кроме необходимости для R25.'],
 ['Planter of Plenty','Поздняя покупка для материалов, Puffshrooms и поддержания нектара. За Turpentine ходи на высокоуровневые Legendary и Mythic Puffshrooms. В Beesmas проверь 25-е использование Samovar.']]],
 ['Balloon Blessing · от первого буста до RBC',[
 ['Обычный заход','Если R15 пока недоступен, начни с Pine Tree. Подготовь усиления, используй Glitter, примерно через 20 секунд — Loaded Dice для ×4. Наполняй шары около 15 минут, затем вернись к улью и переработай шар.'],
@@ -3624,6 +3638,7 @@ const blueTopics=[
 ['Пыльцы мало','Верни пчелу для сбора вместо одной Diamond. Проверь Baby Love, Melody, Focus и рост Pop Star. Не беги за далёким жетоном Precision ценой потери времени под шарами.'],
 ['Пчёлы для испытаний','Vicious и Windy оставляй, если часто ходишь в RBC. Для буста на мёд их вклад ограничен. Precise заставляет уходить от шаров, поэтому в основной ручной состав она не входит.']]]
 ]
+blueTopics.push(...[["Настройка макро-улья · проверка перед копированием",[["Music Bee — 4 или 3? Синий макрос","Ранний синий часто использует 5 Music. Переходный и развитый макро-улей без двух ключевых предметов — 4 Music; 3 только с Token Link Beequip (например Bead Lizard) и Reindeer Antlers на Puppy. Это поправка v1.1.1. Ручной фарм: сначала 3, затем при достаточном наполнении можно пробовать 2."],["Buoyant / Tadpole / Diamond — сколько","Для зрелого макро-улья ориентир 14–18 Buoyant и 6–12 Tadpole; без альтов обычно 8–10 Tadpole, с альтами 6–7. Diamond добавляй только когда есть запас наполнения шаров. На Honeyday и при сильном бусте баланс может отличаться."],["Fuzzy, Tabby, Digital — замены с условиями","Fuzzy нужен если опыление не обеспечено другими игроками/альтом. Tabby не убирай в раннем или обычном соло-улье; поздний Extend с двумя Tad-алтами и материалами либо постоянный ×4 Honeyday допускают замену на Diamond. Digital для макроса требует Drives и Collect-паттернов; при добавлении на развитый макрос убирай filler, а не Buoyant."],["Как подбирать Beequips","2 Pinecone (Pine Tree Capacity/Pollen), 2 Elf Cap с Honey at Hive, Camphor Lip Balm на Bubble, Candy Ring и Snow Tiara на Diamond — приоритеты источника. Toy Drum на Bucko для Haste, Reindeer Antlers на Puppy для Focus, Token Link Bead Lizard на Basic/редкую. Сильные Convert Amount предметы ставь на Diamond с лучшей мутацией и центральной позицией; Rose Headband особенно для Semi-Diamond. Kazoo и Whistle — временные варианты, а Snowglobe для альтов."],["Мутации и уровни после SSA","Для Diamond на уровне 20 ориентир Convert Amount от +24%, на 21 — от +25%; это цель при дорогом ролле, не минимум для начинающего. Music с +4/+5 Movespeed через Royal Jelly после уровня 17 и Diamond 18. Остальные мутации обычно позже; не корми Radioactive любимым фруктом до окончания радиации."],["Где прочитать полный гайд","BSGH Blue Hive Guide v1.1.1, 3 июня 2026: §1.1–1.6 составы и настройка, §2 макрос, §3 ручная игра, §4 переход и экипировка, §5–6 бусты и альты. Сайт пересказывает рекомендации и предоставляет свои схемы; исходник открывается по ссылке внизу. Это гайд основной игры, не новая таблица комбо PTR."]]]]);
 const redTopics=[
 ['Амулеты · что оставлять при ролле',[
 ['SSA','Для перехода цель 5/5 Scorching Star + Star Saw. Для пробных бустов в гайде допускается 4/5 с высокими Red Pollen, Pollen, Critical Chance и Instant Conversion. Переход на Bee Ability Rate оправдан, когда конверсию стабильно дают Blooms.'],
@@ -3686,20 +3701,20 @@ function render(){
  const path=red?pathRed:pathBlue,topics=red?redTopics:blueTopics
  const [short,title,lead,variants,steps,tip]=path[stage]
  const [label,core,,note]=variants[variant],source=guideHive(red,stage,variant)
- const plans=guidePerms[(red?'r':'b')+stage+variant].map(plan=>{
+ const plans=(guidePerms[(red?'r':'b')+stage+variant]||[]).map(plan=>{
   const cells=source.slice()
   for(const [to,from] of plan.moves)cells[to]=source[from]
   const found=detected(cells)
   return {cells,found,ids:found.map(x=>Number(x.id.slice(2)))}
  })
- if(placement>plans.length)placement=1
+ if(!plans.length)placement=0;else if(placement>plans.length)placement=1
  const layout=plans[placement-1]?.cells||source.slice()
  const baseline=detected(source),combos=plans[placement-1]?.found||baseline
  const paths=combos.map(x=>x.paths.find(p=>fits(layout,x,p)))
  const alt=plans[1]?.ids.find(id=>!plans[0].ids.includes(id)&&alternateNames[id])
- const adapted=red?(stage===2&&variant===1||stage===3&&variant===0):stage===0&&variant===2
+ const adapted=red?(stage===2&&variant===1||stage===3&&variant===0):stage===0&&variant===2||stage===5&&variant>0
  const caption=placement===0?(adapted?'Исходный вариант по рекомендациям авторов':'Позиции по рисунку из гайда'):placement===1?'Улучшенная расстановка':alternateNames[alt]
- const modes=['Оригинал','Улучшенная',alternateNames[alt]]
+ const modes=[!red&&stage===5&&variant>0?'Пример':'Оригинал','Улучшенная',alternateNames[alt]]
  const effects={
   306:'+5% пыльцы от мифических пчёл',307:'С вероятностью 20% Blue Bomb запускает ещё одну Blue Bomb',311:'Focus действует на 10% дольше',312:'Пыльца Tabby Bee +25%; Tabby Love выбрасывает два Inspire',325:'Baby Love запускает Buzz Bomb',328:'Baby Love действует на 10% дольше',330:'Враги внутри Triangulate попадают под Impale',336:'С вероятностью 25% Melody создаёт падающую звезду',360:'С вероятностью 20% Blue Boost запускает Buzz Bomb',361:'+20% вместимости на синих полях',363:'При сборе у Ninja есть 50% шанса запустить Blue Bomb',374:'+1 к атаке пчёл',376:'+15% синей пыльцы',380:'Honey Gift запускает Blue Bomb',385:'С вероятностью 5% Melody запускает Inferno',388:'+25% вместимости во время Melody',391:'Melody создаёт 3 пузыря на поле',393:'Blooms запускают Red Boost',401:'Fetch запускает Focus',415:'+1 к максимуму стаков Red Boost'
  }
@@ -3723,11 +3738,11 @@ function render(){
  <small>Заменит текущий улей. Вернуть его можно кнопкой ↶.</small>
  <div class="gbKinds">${Object.entries(all).sort((a,b)=>b[1]-a[1]).map(([b,n])=>`<span>${icon(b)}${b} ×${n}</span>`).join('')}</div></div></div>
  <div class="gbEffects"><h3>Активные комбо · ${combos.length}</h3>
- ${combos.length?'<small>Нажми на бонус, чтобы выделить соты на схеме.</small>':'<p>В исходной схеме нет активных комбо. Выбери «Улучшенная», чтобы увидеть бонусы.</p>'}
+ ${combos.length?'<small>Нажми на бонус, чтобы выделить соты на схеме.</small>':'<p>В исходной схеме нет активных комбо. Если доступна улучшенная расстановка, выбери её.</p>'}
  ${combos.map((x,i)=>`<button aria-pressed="false">${pattern(x,56,48)}<span>${x.name} · ${x.id}<small>${x.ptr==='changed'?x.effect:effects[Number(x.id.slice(2))]||x.effect}</small><small>Соты ${paths[i].map(n=>n+1).join(', ')}</small></span></button>`).join('')}</div>
  <small>Во всех вариантах сохранены состав, звёзды и свободные соты. Предметы и мутации подбери отдельно.</small>
  
- <p>${note}</p>
+ <p>${note}</p>${!red&&stage>=2&&stage!==3?'<aside><b>Важно для макроса:</b> 3 Music в шаблоне допустимы только с Token Link Beequip и Reindeer Antlers. Без любого из них оставь 4 Music, при необходимости выбрав свободный слот за счёт менее полезной пчелы для твоего текущего наполнения.</aside>':''}
  <details><summary>Весь состав · Сравнить с моим ульем · ${have} из ${size} совпало</summary>
  <p>${size===50?'Все 50 сот':'Только основа, ' + size + ' из 50 сот, свободно ' + (50-size)} · По видам пчёл, без учёта Gifted, мутаций и предметов. Твой улей не изменится.</p>
  <div class="gbCompare">${Object.entries(all).map(([b,n])=>`<div>${icon(b)}${b}<b>${count(b)>=n?'✓ ':''}${count(b)} / ${n}</b></div>`).join('')}</div></details>
@@ -3793,7 +3808,7 @@ function route(){
 window.hiveGuideNotes=[
  ...[pathBlue,pathRed].flatMap((branches,i)=>branches.flatMap((m,j)=>{
   const color=i?'red':'blue',url='#guides-'+color;
-  return [[m[1],m[2],url,color,j],...(Array.isArray(m[4])?m[4].map(([t,d])=>[t,d,url,color,j]):[])];
+  return [[m[1],m[2],url,color,j],...(Array.isArray(m[4])?m[4].map(([t,d])=>[t,d,url,color,j]):[]),...(i===0?m[3].map(([name,core,singles,note])=>['Синий улей · '+name,Object.entries(core).map(([b,n])=>b+' ×'+n).join(', ')+'; по одной: '+singles+'. '+note,url,color,j]):[])];
  })),
  ...[blueTopics,redTopics].flatMap((topics,i)=>topics.flatMap(([,items])=>{
   const color=i?'red':'blue',url='#guides-'+color;
@@ -5622,6 +5637,12 @@ function haReference(history) {
  }
  hits.sort((a,b)=>b.score-a.score);
  let budget=4600;const out=[],seen=new Set();
+ const blueQ=gsNorm(last+(follow?' '+past:''));
+ if(/син|blue|buoyant|tadpole|diamond/.test(blueQ)&&/music|мьюз|музык|мюз|мусик/.test(blueQ)){
+  const ref=gsDocs.find(d=>d.type==='guide'&&d.title.startsWith('Music Bee — 4 или 3?'));
+  if(ref){out.push({title:ref.title,href:ref.href,text:ref.raw});seen.add(ref.type+'|'+ref.title);budget-=ref.raw.length}
+ }
+
  // Preserve exact Bee Atlas entries and the mechanics of gifted decisions. These are reference facts, not fixed replies.
  if(/star treat|gifted|одар|гифт/i.test(gsNorm(last+(follow?' '+past:'')))){
   const event=B.filter(x=>x.rarity==='Event').map(x=>x.name+' Bee: Gifted Hive Bonus '+x.giftedBonus).join('; ');
