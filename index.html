@@ -5539,12 +5539,21 @@ function haReference(history) {
   if(item.d.type==='quest'&&/квест|quest|награда/i.test(last))score+=4;
   if(item.d.type==='value'&&/стоим|цен|trade|ролл/i.test(last))score+=4;
   if(item.d.type==='combo'&&/комбо|combo|hc\d+/i.test(last))score+=4;
-  if(item.d.action.arch)score-=2;
+  if(item.d.action.arch&&!/квест|quest|beesmas|бисмас|архив|задани|награда/i.test(last))continue;
+  if(item.d.type==='quest'&&!/квест|quest|задани|награда|как получить|где взять|медвед|onett/i.test(last))score-=12;
+  if(item.d.type==='combo'&&!/комбо|combo|hc\d|комбинаци/i.test(last))score-=9;
   hits.push({...item,score});
  }
  hits.sort((a,b)=>b.score-a.score);
- let budget=8900;const out=[],seen=new Set();
- for(const h of hits.slice(0,50)){const d=h.d,key=d.type+'|'+d.title;if(seen.has(key)||out.length>=7)continue;seen.add(key);
+ let budget=4600;const out=[],seen=new Set();
+ // Preserve exact Bee Atlas entries and the mechanics of gifted decisions. These are reference facts, not fixed replies.
+ if(/star treat|gifted|одар|гифт/i.test(gsNorm(last+(follow?' '+past:'')))){
+  const event=B.filter(x=>x.rarity==='Event').map(x=>x.name+' Bee: Gifted Hive Bonus '+x.giftedBonus).join('; ');
+  const gift='Star Treat сохраняет вид пчелы и гарантированно делает её Gifted. У Event Bees нет любимого фрукта для одаривания. Tabby Love — способность Tabby Bee, Beamstorm — способность Photon Bee, не отдельная пчела и не предмет. В сообщении «Photon обычная» означает, что Photon уже есть, но не Gifted. Оцени долгосрочные бонусы и цели: Tabby ранний приоритет; если Tabby уже Gifted, Photon полезна при заполнении рюкзака благодаря +5% Instant Conversion, Bear полезна для общей пыльцы, Vicious — для боссов. Не советуй повторно одаривать уже Gifted. '+event;
+  out.push({title:'Star Treat и точные Gifted-бонусы Event Bees',href:'#atlas',text:gift});budget-=gift.length;
+ }
+
+ for(const h of hits.slice(0,50)){const d=h.d,key=d.type+'|'+d.title;if(seen.has(key)||out.length>=5)continue;seen.add(key);
   let raw=d.raw||d.sub;
   // Preserve actual values and punctuation rather than normalized search words.
   const text=(d.title+' | '+d.sub+' | '+raw).slice(0,Math.min(1900,budget));

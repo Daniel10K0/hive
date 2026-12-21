@@ -32,7 +32,7 @@ export default {
     try{
       const {success}=await env.RATE.limit({key:'chat:'+ip});if(!success)return json({error:'Rate limit',code:'rate'},429);
       const context=typeof data.context==='string'?data.context.slice(0,10000):'';
-      const result=await env.AI.run(MODEL,{messages:[{role:'system',content:SYSTEM+(context?'\n\nREFERENCE MATERIALS:\n'+context:'')},...messages],max_completion_tokens:1100,temperature:0.35,stream:false,store:false});
+      const result=await env.AI.run(MODEL,{messages:[{role:'system',content:SYSTEM+(context?'\n\nREFERENCE MATERIALS:\n'+context:'')},...messages],chat_template_kwargs:{enable_thinking:false},max_completion_tokens:1400,temperature:0.35,stream:false,store:false});
       const choice=result?.choices?.[0];
       const answer=choice?.message?.content??result?.response;
       if(typeof answer!=='string'||!answer.trim())return json({error:'Model returned no answer',code:'empty'},502);
