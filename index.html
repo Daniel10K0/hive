@@ -5937,6 +5937,90 @@ function amResult(card,color){
 const amTips={
  moon:'Honey Per Pollen — для дохода; Bond From Treats — экономия на уровнях. White Pollen ситуативно для RBC.',king:'Главное высокий Convert Rate и общий Bee Attack. Поля подбирай под то, где играешь; Bamboo для Tad Sync, Strawberry и Mushroom для RBC красного.',ant:'Критический шанс и сила крита важны; третий бонус зависит от нехватки атаки, скорости или пыльцы.',stick:'Приоритет цветной пыльце и атаке. Бонус к бомбам — вариант, когда хватает атаки.',cog:'Цветная пыльца и профильная механика важнее универсальных строк; подбирать комбинацию по цвету, не все бонусы могут выпасть вместе.',shell:'Основные два бонуса и Stump Field; другие поля ситуативны. Для красного особенно полезна Goo Conversion, для синего Pollen и Convert Amount.',star:'Не расходуй весь запас мёда на идеальные статы; SSA оценивай отдельно по пассивкам.'};
 
+// Locate the original game's pink OLD and green NEW header strips. This does
+// not depend on screenshot dimensions, position, or OCR reading column order.
+function amPairBounds(c){
+ const {width:w,height:h}=c,px=c.getContext('2d',{willReadFrequently:true}).getImageData(0,0,w,h).data;
+ const rgb=(x,y)=>{const i=(y*w+x)*4;return [px[i],px[i+1],px[i+2]]};
+ const pink=(r,g,b)=>r>180&&g>85&&g<185&&b>60&&b<170&&r-g>60&&g-b<60;
+ const green=(r,g,b)=>g>145&&g-r>65&&g-b>65&&r<140;
+ const redBtn=(r,g,b)=>r>145&&g<95&&b<100&&r-g>85;
+ const greenBtn=(r,g,b)=>g>75&&g<160&&g-r>40&&g-b>35;
+ const yellow=(r,g,b)=>r>190&&g>170&&b<165&&r-b>65&&g-b>45;
+ const min=Math.max(24,Math.round(w*.025)),gap=Math.max(4,Math.round(w*.05));
+ function runs(y,test){const out=[];let start=-1,last=-1,matched=0;for(let x=0;x<w;x++){if(test(...rgb(x,y))){if(start<0||x-last>gap){if(start>=0&&last-start>=min&&matched>(last-start)*.55)out.push([start,last+1]);start=x;matched=0}last=x;matched++}}if(start>=0&&last-start>=min&&matched>(last-start)*.55)out.push([start,last+1]);return out}
+ const candidates=[];
+ for(let y=0;y<h;y+=2){
+  const reds=runs(y,pink),greens=runs(y,green);
+  for(const a of reds)for(const b of greens){const aw=a[1]-a[0],bw=b[1]-b[0];if(Math.abs(a[1]-b[0])>Math.max(5,Math.min(aw,bw)*.10)||aw/bw<.65||aw/bw>1.55)continue;const width=b[1]-a[0];if(width<70)continue;
+   const hit=candidates.find(v=>y-v.last<=Math.max(8,Math.round(width*.035))&&Math.abs(v.left-a[0])<width*.07&&Math.abs(v.right-b[1])<width*.07);
+   if(hit){hit.last=y;hit.rows++;hit.left=Math.min(hit.left,a[0]);hit.right=Math.max(hit.right,b[1]);hit.mid=(hit.mid+a[1]+b[0])/3}else candidates.push({left:a[0],right:b[1],mid:(a[1]+b[0])/2,top:y,last:y,rows:1});
+  }
+ }
+ 
+ const frac=(y,left,right,test)=>{let n=0,total=0;for(let x=Math.round(left);x<Math.round(right);x+=2){total++;if(test(...rgb(x,y)))n++}return n/Math.max(1,total)};
+ for(const box of candidates.sort((a,b)=>b.rows*(b.right-b.left)-a.rows*(a.right-a.left))){
+  const {left,right,top,last}=box,width=right-left,mid=Math.round(box.mid),bh=last-top+2;
+  if(box.rows<3||bh>width*.16||bh<width*.025)continue;
+  const start=Math.min(h-1,last+2),above=Math.max(0,top-Math.round(bh*2.7));
+  
+  if(frac(Math.max(0,top-5),left,right,yellow)<.45||frac(Math.min(h-1,start+5),left,right,yellow)<.45)continue;
+  let bottom=h;
+  for(let y=start+Math.round(bh*2);y<h;y+=2){
+   if(frac(y,left,mid,redBtn)>.35&&frac(y,mid,right,greenBtn)>.35){bottom=y;break}
+   // Stop at the bottom of the yellow stats area, even if buttons were cut.
+   if(frac(y,left,right,yellow)<.15&& y+6<h&&frac(y+6,left,right,yellow)<.15){bottom=y;break}
+  }
+  if(bottom-start<bh*2)continue;
+  return {left,right,mid,top,above,start,bottom};
+ }
+ return null;
+}
+function amPairCrop(c,x,y,w,h,kind){
+ const scale=Math.min(4,Math.max(1,kind==='title'?1050/w:850/w),2400/Math.max(w,h)),out=document.createElement('canvas'),pad=10;
+ out.width=Math.round(w*scale)+2*pad;out.height=Math.round(h*scale)+2*pad;
+ const ctx=out.getContext('2d',{willReadFrequently:true});ctx.fillStyle='#fff';ctx.fillRect(0,0,out.width,out.height);ctx.drawImage(c,x,y,w,h,pad,pad,out.width-2*pad,out.height-2*pad);
+ const im=ctx.getImageData(0,0,out.width,out.height),d=im.data;
+ for(let i=0;i<d.length;i+=4){const l=.299*d[i]+.587*d[i+1]+.114*d[i+2],z=kind==='gray'?Math.max(0,Math.min(255,(l-30)*1.5)):l>165?255:0;d[i]=d[i+1]=d[i+2]=z}ctx.putImageData(im,0,0);return out;
+}
+function amPairText(text){
+ // The narrow game columns wrap long field names onto a second line.
+ return String(text).replace(/\r/g,'').replace(/\n\s*(?=(?:Pollen|Conversion|Rate|Attack|Chance|Power|Amount|Tokens|Time)\s*(?:\n|$))/gi,' ').replace(/\b([+x])\s*[Il](?=[.,\d])/g,'$11').replace(/\b(\d)\s*°\s*(?=\s*[A-Za-z])/g,'$1%');
+}
+function amPairRead(text,key,old){
+ text=amPairText(text);
+ const found=amDetect(text.split('\n'));
+ if(found.length===1)return {...amParse(text,''),inferred:false};
+ const attempts=(old?amOrder.filter(d=>d.family===amData[key]?.family).map(d=>d.key):[key]).filter(Boolean).map(k=>amParse(text,k));
+ const good=p=>!p.problems.length&&p.complete&&p.count===p.rolls.length;
+ const full=attempts.filter(good),suggested=full.find(p=>p.key===key);
+ if(suggested)return {...suggested,inferred:false};
+ if(full.length===1)return {...full[0],inferred:full[0].key!==key};
+ const best=attempts.find(p=>p.key===key)||attempts[0];
+ return best?{...best,inferred:false,ambiguous:full.length>1}:null;
+}
+async function amRecognizePair(file,lang,onProgress){
+ if(!file?.type?.startsWith('image/')||file.size>20*1024*1024)return null;
+ const {canvas}=await ssaPrepareImage(file),box=amPairBounds(canvas);if(!box)return null;
+ const {left,right,mid,above,top,start,bottom}=box,t=await ssaLocalOcr(),base=new URL('.',location.href).href;
+ let worker;try{
+  onProgress('Найден экран OLD / NEW. Читаю обе колонки…');
+  worker=await t.createWorker(lang==='rus'?['rus','eng']:'eng',1,{workerPath:base+'ssa-ocr-worker.min.js',corePath:base+'tesseract-core-lstm.wasm.js',langPath:base.replace(/\/$/,''),workerBlobURL:false,logger:x=>{if(x.status==='recognizing text')onProgress('OLD / NEW · '+Math.round(x.progress*100)+'%')}});
+  async function read(img,psm){await worker.setParameters({tessedit_pageseg_mode:String(psm)});return (await worker.recognize(img)).data.text}
+  const head=await read(amPairCrop(canvas,left,above,right-left,top-above,'title'),6),key=amDetect(head.split('\n'))[0]||'';
+  if(!key)return {old:null,new:null,raw:head,warning:'Нашёл OLD / NEW, но название амулета не прочиталось. Попробуй скрин покрупнее.'};
+  const raws=[],parsed=[];
+  for(const [i,x,w] of [[0,left,mid-left],[1,mid,right-mid]]){
+   const img=amPairCrop(canvas,x,start,w,bottom-start,'body');
+   let txt=await read(img,6),p=amPairRead(txt,key,i===0);
+   if(!p?.complete||p.count!==p.rolls.length||p.problems.length){const alt=await read(amPairCrop(canvas,x,start,w,bottom-start,'gray'),6),q=amPairRead(alt,key,i===0),score=z=>!z?-100:(!z.problems.length?10:0)+z.count*3+z.rolls.length+(z.complete?20:0);if(score(q)>score(p)){txt=alt;p=q}}
+   if(!p?.complete||p.count!==p.rolls.length||p.problems.length){const alt=await read(img,11),q=amPairRead(alt,key,i===0),score=z=>!z?-100:(!z.problems.length?10:0)+z.count*3+z.rolls.length+(z.complete?20:0);if(score(q)>score(p)){txt=alt;p=q}}
+   raws.push(txt);parsed.push(p);
+  }
+  return {old:parsed[0],new:parsed[1],raw:head+'\nOLD:\n'+raws[0]+'\nNEW:\n'+raws[1]};
+ }finally{if(worker)await worker.terminate().catch(()=>{})}
+}
+
 function amuletPage(){
  const area=$n('.nbSteps');area.classList.add('ssaArea','amArea');
  if(window.ssaPasteController)window.ssaPasteController.abort();
@@ -5946,32 +6030,32 @@ function amuletPage(){
   const old=local('ssa-rater-v1',{}),map={blue:'blue-pollen|%',red:'red-pollen|%',white:'white-pollen|%',convert:'convert-rate|x',bar:'bee-ability-rate|%',crit:'critical-chance|%',pollen:'pollen|%',instant:'instant-conversion|%',gather:'bee-gather-pollen|%'};
   if(Array.isArray(old.cards)&&old.cards.some(c=>c?.rolls?.some(r=>map[r.key]))){if(Object.hasOwn(amColors,old.color))color=old.color;cards=old.cards.slice(0,2).map(c=>c?.rolls?.some(r=>map[r.key])?{key:'star-supreme',rolls:[{key:'capacity|x',value:'2.5'},...c.rolls.filter(r=>map[r.key]).map(r=>({key:map[r.key],value:r.value||''}))],passives:(c.pass||[]).filter(Boolean)}:null);while(cards.length<2)cards.push(null);saved.compare=!!old.compare;}
  }
- let compare=!!saved.compare,slot=0,lang='eng',busy=false,status='',warn=false,raw='',thumb='';
+ let compare=!!saved.compare,slot=0,lang='eng',busy=false,status='',warn=false,raw='',thumb='',pairUncertain=!!saved.pairUncertain;
  let manual=false,opened=false;
  const clean=()=>{if(thumb)URL.revokeObjectURL(thumb);thumb=''};
  function options(chosen){return amOrder.map(d=>'<option value="'+d.key+'" '+(d.key===chosen?'selected':'')+'>'+esc(d.name)+'</option>').join('')}
  function passOptions(d,cur){const pass=d.key==='star-supreme'?Object.keys(ssaPass):d.key==='star-diamond'?['guide','shower']:[];return '<option value="">Не указано / нет</option>'+pass.map(k=>'<option value="'+k+'" '+(cur===k?'selected':'')+'>'+ssaPass[k]+'</option>').join('')}
  function render(){
-  area.innerHTML='<div class="amChoose"><strong>Цвет твоего улья</strong><div class="ssaColors amColors">'+Object.entries(amColors).map(([k,v])=>'<button type="button" data-am-color="'+k+'" aria-pressed="'+(k===color)+'">'+v+'</button>').join('')+'</div></div><section class="ssaOcrBox"><div class="ssaOcrTop"><div><h2>Оценка любого амулета по скрину</h2><p>Выбери цвет и нажми <kbd>Ctrl</kbd> + <kbd>V</kbd>. Тип, редкость и статы определяются автоматически.</p></div>'+(compare?'<label>Куда вставить <select id="amSlot"><option value="0" '+(slot===0?'selected':'')+'>Текущий</option><option value="1" '+(slot===1?'selected':'')+'>Новый</option></select></label>':'')+'</div><div id="amDrop" class="ssaDrop" tabindex="0" role="group" aria-label="Вставь скрин любого амулета">'+(thumb?'<div class="ssaOcrThumb"><img alt="Загруженный скрин" src="'+esc(thumb)+'"></div>':'')+'<div><b>📷 Ctrl+V или перетащи скрин сюда</b><small>Вырежи одну карточку с названием амулета. Фото остаётся в браузере.</small><label class="ssaOcrFile">Выбрать скрин<input type="file" id="amFile" accept="image/png,image/jpeg,image/webp,image/bmp"></label></div></div><p id="amStatus" role="status" '+(warn?'class="warn"':'')+'>'+esc(status)+'</p>'+(raw?'<details class="sourceFold"><summary>Распознанный текст</summary><pre>'+esc(raw)+'</pre></details>':'')+'<div class="amOcrActions"><button type="button" id="amCompare" aria-pressed="'+compare+'">'+(compare?'− Убрать сравнение':'+ Сравнить два амулета')+'</button><button type="button" id="amManual">'+(manual?'Закрыть ручной ввод':'Ручной режим / посмотреть идеал')+'</button><label>Язык скрина <select id="amLang"><option value="eng" '+(lang==='eng'?'selected':'')+'>English</option><option value="rus" '+(lang==='rus'?'selected':'')+'>Русский / English</option></select></label></div></section><div class="amResults '+(compare?'amPair':'')+'">'+cardView(0)+(compare?cardView(1):'')+'</div>'+(compare?'<div class="ssaVerdict" id="amVerdict">'+compareView()+'</div>':'')+'<details class="sourceFold"><summary>Источники и методика</summary><p>26 разновидностей и игровые диапазоны сверены по <a href="https://beeswarmsimulatorwiki.com/wiki/star-amulet/index.html" target="_blank" rel="noopener">Bee Swarm Simulator Wiki</a> (CC BY-SA 4.0); цели для цветов по <a href="https://beeswarmamulets.com/amulet-guide" target="_blank" rel="noopener">BeeSwarmAmulets</a> и нашим гайдам. Учитываем группы взаимно исключающих статов. Оценка ориентировочная, не формула мёда. На SSA число X/5 отдельно от пассивок; на остальных считаются только рекомендуемые строки текущей редкости, не все бонусы.</p></details>';
-  save('all-amulet-v1',{color,cards,compare});
+  area.innerHTML='<div class="amChoose"><strong>Цвет твоего улья</strong><div class="ssaColors amColors">'+Object.entries(amColors).map(([k,v])=>'<button type="button" data-am-color="'+k+'" aria-pressed="'+(k===color)+'">'+v+'</button>').join('')+'</div></div><section class="ssaOcrBox"><div class="ssaOcrTop"><div><h2>Оценка любого амулета по скрину</h2><p>Выбери цвет и нажми <kbd>Ctrl</kbd> + <kbd>V</kbd>. Один скрин OLD / NEW автоматически заполняет оба амулета. Можно вставить и один амулет.</p></div>'+(compare?'<label>Куда вставить <select id="amSlot"><option value="0" '+(slot===0?'selected':'')+'>Текущий</option><option value="1" '+(slot===1?'selected':'')+'>Новый</option></select></label>':'')+'</div><div id="amDrop" class="ssaDrop" tabindex="0" role="group" aria-label="Вставь скрин любого амулета">'+(thumb?'<div class="ssaOcrThumb"><img alt="Загруженный скрин" src="'+esc(thumb)+'"></div>':'')+'<div><b>📷 Ctrl+V или перетащи скрин сюда</b><small>Вставь весь экран сравнения (название, OLD и NEW) или одну карточку. Фото остаётся в браузере.</small><label class="ssaOcrFile">Выбрать скрин<input type="file" id="amFile" accept="image/png,image/jpeg,image/webp,image/bmp"></label></div></div><p id="amStatus" role="status" '+(warn?'class="warn"':'')+'>'+esc(status)+'</p>'+(raw?'<details class="sourceFold"><summary>Распознанный текст</summary><pre>'+esc(raw)+'</pre></details>':'')+'<div class="amOcrActions"><button type="button" id="amCompare" aria-pressed="'+compare+'">'+(compare?'− Убрать сравнение':'+ Сравнить два амулета')+'</button><button type="button" id="amManual">'+(manual?'Закрыть ручной ввод':'Ручной режим / посмотреть идеал')+'</button><label>Язык скрина <select id="amLang"><option value="eng" '+(lang==='eng'?'selected':'')+'>English</option><option value="rus" '+(lang==='rus'?'selected':'')+'>Русский / English</option></select></label></div></section>'+(compare?'<div class="ssaVerdict" id="amVerdict">'+compareView()+'</div>':'')+'<div class="amResults '+(compare?'amPair':'')+'">'+cardView(0)+(compare?cardView(1):'')+'</div>'+'<details class="sourceFold"><summary>Источники и методика</summary><p>26 разновидностей и игровые диапазоны сверены по <a href="https://beeswarmsimulatorwiki.com/wiki/star-amulet/index.html" target="_blank" rel="noopener">Bee Swarm Simulator Wiki</a> (CC BY-SA 4.0); цели для цветов по <a href="https://beeswarmamulets.com/amulet-guide" target="_blank" rel="noopener">BeeSwarmAmulets</a> и нашим гайдам. Учитываем группы взаимно исключающих статов. Оценка ориентировочная, не формула мёда. На SSA число X/5 отдельно от пассивок; на остальных считаются только рекомендуемые строки текущей редкости, не все бонусы.</p></details>';
+  save('all-amulet-v1',{color,cards,compare,pairUncertain});
  }
  function cardView(i){
   const card=cards[i],r=amResult(card,color);
-  if(!r)return '<section class="ssaCard amEmpty"><h2>'+(i?'Новый амулет':'Текущий амулет')+'</h2><p>Загрузи скрин, чтобы получить оценку.</p>'+(manual?'<label>Тип и редкость<select data-am-type="'+i+'"><option value="">Выбери амулет</option>'+options('')+'</select></label>':'')+'</section>';
+  if(!r)return '<section class="ssaCard amEmpty"><h2>'+(i?'NEW · Новый амулет':'OLD · Текущий амулет')+'</h2><p>Загрузи скрин, чтобы получить оценку.</p>'+(manual?'<label>Тип и редкость<select data-am-type="'+i+'"><option value="">Выбери амулет</option>'+options('')+'</select></label>':'')+'</section>';
   const {d}=r,proper=r.ssa?(r.passKnown?'':' · пассивка не распознана'):'';
-  const score=r.complete&&!r.bad.length?(r.total?r.hits+'/'+r.total:'—'):'—';
-  const desc=r.complete?(r.hits===r.total?'Все целевые строки':r.hits+' из '+r.total+' целевых строк'):'Прочитана часть статов';
+  const score=r.complete&&!r.bad.length&&r.all.every(x=>x.valid)?(r.total?r.hits+'/'+r.total:'—'):'—';
+  const desc=r.complete&&r.all.every(x=>x.valid)?(r.hits===r.total?'Все целевые строки':r.hits+' из '+r.total+' целевых строк'):'Прочитана часть статов';
   const maxTargets=r.ideal.filter(x=>x.mode!=='fixed'&&!x.optional),fixed=r.ideal.filter(x=>x.mode==='fixed');
   const alternatives=[...new Map(r.ideal.flatMap(x=>x.alt||[]).map(x=>[x.id,x])).values()];
   const needed=color==='blue'?['pop']:color==='red'?['scorch','saw']:color==='white'?['gummy','saw']:[];
   let verdict='';
-  if(!r.complete||r.bad.length)verdict='Проверь скрин: данных пока недостаточно.';
+  if(!r.complete||r.bad.length||r.all.some(x=>!x.valid))verdict='Проверь скрин: данных пока недостаточно.';
   else if(r.ssa&&needed.length&&!needed.every(k=>card.passives?.includes(k)))verdict='Сначала ищи правильные пассивки, а потом улучшай статы.';
   else if(r.hits===r.total||r.redAlternate)verdict=r.quality!==null&&r.quality<45?'Подходит по статам, но низкие роллы. Оставь на время, улучшай по возможности.':'Хороший вариант для этого улья. Не спеши менять.';
   else if(r.hits>=Math.ceil(r.total*.6))verdict='Рабочий вариант. При следующем ролле ищи '+r.missing.slice(0,2).map(x=>x.name).join(' и ')+'.';
   else verdict='Мало целевых статов. Улучшай в первую очередь '+r.missing.slice(0,2).map(x=>x.name).join(' и ')+'.';
   const note=d.key==='star-supreme'&&color==='red'?'Источник рекомендует Bee Gather Pollen как обязательный стат. Опытный красный с достаточной конверсией может заменить Instant Conversion на BAR от +6%.':'';
-  return '<section class="ssaCard amCard" data-am-card="'+i+'"><div class="ssaCardHead"><div><small>'+(i?'Новый амулет':'Текущий амулет')+'</small><h2>'+esc(d.name)+'</h2></div><button type="button" data-am-reset="'+i+'">Сброс</button></div><div class="ssaScore amScore"><strong>'+score+'</strong><div><b>'+desc+proper+'</b><small>'+(r.quality===null?'Качество значений неизвестно':r.quality+'% по прочитанным целевым роллам')+'</small></div></div><p class="amRecommendation"><b>Совет:</b> '+esc(verdict)+'</p>'+(r.passAdvice?'<p class="ssaAdvice">'+esc(r.passAdvice)+'</p>':'')+(r.redAlternate?'<p class="amAlert">Альтернативный 5/5 для опытного красного: BAR ≥6% заменяет Instant Conversion, если конверсия хватает.</p>':'')+(r.bad.length?'<p class="amAlert">'+esc(r.bad.join(' · '))+'</p>':'')+(!r.complete?'<p class="amAlert">Не все строки прочитаны. Не угадываю пропущенные статы: проверь карточку или ручной ввод.</p>':'')+'<div class="amSection"><h3>Твой амулет</h3>'+(r.all.length?r.all.map(x=>'<div class="amRow"><span class="amTag '+(x.target?'ok':x.alt?'alt':'other')+'">'+(x.target?'✓':x.alt?'~':'·')+'</span><span>'+esc(x.a.name)+(x.a.name==='Bee Attack'&&x.a.unit==='%'?' %':'')+'<small>'+esc(amRange(x.a))+'</small></span><b>'+(!x.val&&x.val!==0?'?':x.valid?esc(amFmt(x.a,Number(x.val))):esc(x.val)+' ?')+'</b></div>').join(''):'<p>Пока нет прочитанных строк.</p>')+(card.passives?.length?'<div class="amPassive">'+card.passives.map(p=>'<span>'+esc(ssaPass[p]||p)+'</span>').join('')+'</div>':'')+'</div><div class="amSection amIdeal"><h3>Что искать для '+({red:'красного',blue:'синего',white:'белого',mixed:'смешанного'})[color]+' улья</h3><div class="amIdealList">'+maxTargets.map(({a})=>'<span>'+esc(a.name)+(a.name==='Bee Attack'&&a.unit==='%'?' %':'')+' <b>'+esc(amFmt(a,a.hi))+'</b></span>').join('')+'</div>'+(fixed.length?'<small>Базовые бонусы: '+fixed.map(({a})=>esc(a.name)+' '+esc(amFmt(a,a.hi))).join(' · ')+'</small>':'')+(alternatives.length?'<small>Ситуативно: '+alternatives.slice(0,7).map(a=>esc(a.name)).join(', ')+'.</small>':'')+'<p>'+esc(amTips[d.family])+'</p>'+(note?'<p>'+esc(note)+'</p>':'')+'</div><details class="amEdit" '+(manual?'open':'')+'><summary>Исправить распознавание / ручной ввод</summary><label>Тип и редкость<select data-am-type="'+i+'">'+options(d.key)+'</select></label>'+editor(card,i)+'</details><a class="amSource" href="'+d.source+'" target="_blank" rel="noopener">Диапазоны этой редкости ↗</a></section>';
+  return '<section class="ssaCard amCard" data-am-card="'+i+'"><div class="ssaCardHead"><div><small>'+(i?'NEW · Новый амулет':'OLD · Текущий амулет')+'</small><h2>'+esc(d.name)+'</h2></div><button type="button" data-am-reset="'+i+'">Сброс</button></div><div class="ssaScore amScore"><strong>'+score+'</strong><div><b>'+desc+proper+'</b><small>'+(r.quality===null?'Качество значений неизвестно':r.quality+'% по прочитанным целевым роллам')+'</small></div></div><p class="amRecommendation"><b>Совет:</b> '+esc(verdict)+'</p>'+(r.passAdvice?'<p class="ssaAdvice">'+esc(r.passAdvice)+'</p>':'')+(r.redAlternate?'<p class="amAlert">Альтернативный 5/5 для опытного красного: BAR ≥6% заменяет Instant Conversion, если конверсия хватает.</p>':'')+(r.bad.length?'<p class="amAlert">'+esc(r.bad.join(' · '))+'</p>':'')+(!r.complete||r.all.some(x=>!x.valid)?'<p class="amAlert">Не все строки прочитаны. Не угадываю пропущенные статы: проверь карточку или ручной ввод.</p>':'')+'<div class="amSection"><h3>Твой амулет</h3>'+(r.all.length?r.all.map(x=>'<div class="amRow"><span class="amTag '+(x.target?'ok':x.alt?'alt':'other')+'">'+(x.target?'✓':x.alt?'~':'·')+'</span><span>'+esc(x.a.name)+(x.a.name==='Bee Attack'&&x.a.unit==='%'?' %':'')+'<small>'+esc(amRange(x.a))+'</small></span><b>'+(!x.val&&x.val!==0?'?':x.valid?esc(amFmt(x.a,Number(x.val))):esc(x.val)+' ?')+'</b></div>').join(''):'<p>Пока нет прочитанных строк.</p>')+(card.passives?.length?'<div class="amPassive">'+card.passives.map(p=>'<span>'+esc(ssaPass[p]||p)+'</span>').join('')+'</div>':'')+'</div><div class="amSection amIdeal"><h3>Что искать для '+({red:'красного',blue:'синего',white:'белого',mixed:'смешанного'})[color]+' улья</h3><div class="amIdealList">'+maxTargets.map(({a})=>'<span>'+esc(a.name)+(a.name==='Bee Attack'&&a.unit==='%'?' %':'')+' <b>'+esc(amFmt(a,a.hi))+'</b></span>').join('')+'</div>'+(fixed.length?'<small>Базовые бонусы: '+fixed.map(({a})=>esc(a.name)+' '+esc(amFmt(a,a.hi))).join(' · ')+'</small>':'')+(alternatives.length?'<small>Ситуативно: '+alternatives.slice(0,7).map(a=>esc(a.name)).join(', ')+'.</small>':'')+'<p>'+esc(amTips[d.family])+'</p>'+(note?'<p>'+esc(note)+'</p>':'')+'</div><details class="amEdit" '+(manual?'open':'')+'><summary>Исправить распознавание / ручной ввод</summary><label>Тип и редкость<select data-am-type="'+i+'">'+options(d.key)+'</select></label>'+editor(card,i)+'</details><a class="amSource" href="'+d.source+'" target="_blank" rel="noopener">Диапазоны этой редкости ↗</a></section>';
  }
  function editor(card,i){
   const d=amData[card.key],groups=d.groups;let content='';
@@ -5985,15 +6069,15 @@ function amuletPage(){
   return content;
  }
  function compareView(){
-  const a=amResult(cards[0],color),b=amResult(cards[1],color);let message='Вставь скрин второго амулета, чтобы сравнить.';
-  if(a&&b){if(a.d.family!==b.d.family)message='Это разные типы амулетов, они не заменяют друг друга.';else if(!a.complete||!b.complete||a.bad.length||b.bad.length)message='Сначала проверь пропущенные или неверные строки. Для честного сравнения нужны оба амулета полностью.';else if(a.d.tier!==b.d.tier)message='Амулеты разных редкостей: '+a.d.name+' и '+b.d.name+'. Более высокий тир даёт большие диапазоны, но проверь нужные статы, прежде чем заменять.';else if(a.ssa&&['blue','red','white'].includes(color)){const needed=color==='blue'?['pop']:color==='red'?['scorch','saw']:['gummy','saw'],ok=c=>needed.every(k=>c.passives?.includes(k));if(ok(cards[0])!==ok(cards[1]))message=(ok(cards[1])?'Новый':'Текущий')+' лучше по ключевой пассивке для выбранного цвета.';else if(color==='blue'&&ok(cards[0])&&ok(cards[1])&&cards[0].passives.some(k=>['shower','guide'].includes(k))!==cards[1].passives.some(k=>['shower','guide'].includes(k)))message=(cards[1].passives.some(k=>['shower','guide'].includes(k))?'Новый':'Текущий')+' имеет целевую двойную пассивку. Хороший 4/5 double часто лучше 5/5 solo, но 3/5 double не всегда выигрывает.';else message='Сравни количество нужных статов ('+a.hits+' → '+b.hits+') и пассивки. '+(b.hits>a.hits?'Новый выигрывает по числу целевых статов.':b.hits<a.hits?'Текущий выигрывает по числу целевых статов.':'Количество целевых статов одинаковое.');}
+  const a=amResult(cards[0],color),b=amResult(cards[1],color);let message='Вставь один скрин OLD / NEW или отдельные карточки, чтобы сравнить.';
+  if(a&&b){if(pairUncertain||a.all.some(x=>!x.valid)||b.all.some(x=>!x.valid))message='Сверь распознанные значения и редкость со скрином, прежде чем заменять амулет.';else if(a.d.family!==b.d.family)message='Это разные типы амулетов, они не заменяют друг друга.';else if(!a.complete||!b.complete||a.bad.length||b.bad.length)message='Сначала проверь пропущенные или неверные строки. Для честного сравнения нужны оба амулета полностью.';else if(a.d.tier!==b.d.tier)message='Амулеты разных редкостей: '+a.d.name+' и '+b.d.name+'. Более высокий тир даёт большие диапазоны, но проверь нужные статы, прежде чем заменять.';else if(a.ssa&&['blue','red','white'].includes(color)){const needed=color==='blue'?['pop']:color==='red'?['scorch','saw']:['gummy','saw'],ok=c=>needed.every(k=>c.passives?.includes(k));if(ok(cards[0])!==ok(cards[1]))message=(ok(cards[1])?'Новый':'Текущий')+' лучше по ключевой пассивке для выбранного цвета.';else if(color==='blue'&&ok(cards[0])&&ok(cards[1])&&cards[0].passives.some(k=>['shower','guide'].includes(k))!==cards[1].passives.some(k=>['shower','guide'].includes(k)))message=(cards[1].passives.some(k=>['shower','guide'].includes(k))?'Новый':'Текущий')+' имеет целевую двойную пассивку. Хороший 4/5 double часто лучше 5/5 solo, но 3/5 double не всегда выигрывает.';else message='Сравни количество нужных статов ('+a.hits+' → '+b.hits+') и пассивки. '+(b.hits>a.hits?'Новый выигрывает по числу целевых статов.':b.hits<a.hits?'Текущий выигрывает по числу целевых статов.':'Количество целевых статов одинаковое. '+(a.got.map(x=>x.id).sort().join()===b.got.map(x=>x.id).sort().join()&&a.quality!==null&&b.quality!==null&&a.quality!==b.quality?(b.quality>a.quality?'NEW':'OLD')+' выше по качеству одинаковых целевых строк.':'Учитывай, какие именно статы потеряешь.'));}
     else if(a.hits!==b.hits)message=(b.hits>a.hits?'Новый':'Текущий')+' ближе к набору целевых статов ('+a.hits+' → '+b.hits+').';else if(a.quality!==null&&b.quality!==null&&a.quality!==b.quality)message=(b.quality>a.quality?'Новый':'Текущий')+' выше по среднему качеству целевых роллов. Проверь особенно важные для твоего улья.';else message='Схожие результаты по целевым статам; сравни конкретные значения.';}
   return '<b>Какой оставить?</b><p>'+esc(message)+'</p>';
  }
  function refreshCard(i,focus){
   const old=area.querySelector('[data-am-card="'+i+'"]');if(!old){render();return}
   const keep=old.querySelector('.amEdit')?.open;old.outerHTML=cardView(i);const edit=area.querySelector('[data-am-card="'+i+'"] .amEdit');if(edit&&keep)edit.open=true;
-  const verdict=area.querySelector('#amVerdict');if(verdict)verdict.innerHTML=compareView();save('all-amulet-v1',{color,cards,compare});
+  const verdict=area.querySelector('#amVerdict');if(verdict)verdict.innerHTML=compareView();save('all-amulet-v1',{color,cards,compare,pairUncertain});
   if(focus){const el=area.querySelector(focus);el?.focus()}
  }
  function empty(key){const d=amData[key];return {key,rolls:d.groups.filter(g=>g.mode==='fixed').map(g=>({key:g.stats[0].id,value:g.stats[0].lo===g.stats[0].hi?String(g.stats[0].lo):''})),passives:[]}}
@@ -6001,6 +6085,19 @@ function amuletPage(){
   if(!file||busy)return;busy=true;warn=false;raw='';status='Подготавливаю скрин…';clean();thumb=file.type.startsWith('image/')?URL.createObjectURL(file):'';render();
   const report=t=>{status=t;const el=area.querySelector('#amStatus');if(el)el.textContent=t};
   try{
+   let pair=await amRecognizePair(file,lang,report);
+   if(pair&&pair.warning&&lang==='eng'){report('Пробую русский текст OLD / NEW…');pair=await amRecognizePair(file,'rus',report)||pair}
+   if(!area.isConnected||location.hash!=='#calc-ssa')return;
+   if(pair){
+    compare=true;slot=0;raw=pair.raw;cards=[null,null];
+    const list=[pair.old,pair.new];
+    for(let i=0;i<2;i++){const p=list[i];if(p?.key&&p.rolls.length)cards[i]={key:p.key,rolls:p.rolls,passives:p.passives}}
+    pairUncertain=list.some(p=>!p?.key||!p.complete||p.count!==p.rolls.length||p.problems.length||p.ambiguous);
+    if(pair.warning){warn=true;status=pair.warning;manual=true;return}
+    const counts=list.map(p=>p?(p.count+'/'+p.rolls.length):'0').join(' · ');
+    warn=pairUncertain;status='OLD / NEW: прочитано строк '+counts+'. '+(pair.old?.inferred?'Редкость OLD определена по его статам: '+amData[pair.old.key].name+'. ':'')+(warn?'Проверь выделенные значения и редкость.':'Оба амулета распознаны. Сверь значения перед заменой.');manual=warn;return;
+   }
+   pairUncertain=false;
    let res=await ssaRecognize(file,lang,report,text=>amParse(text,''));
    if(!res.parsed.key&&lang==='eng'){report('Пробую русский текст…');res=await ssaRecognize(file,'rus',report,text=>amParse(text,''))}
    if(!area.isConnected||location.hash!=='#calc-ssa')return;
@@ -6013,8 +6110,8 @@ function amuletPage(){
  }
  area.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.amColor){color=b.dataset.amColor;render()}else if(b.id==='amCompare'){compare=!compare;if(!compare)slot=0;render()}else if(b.id==='amManual'){manual=!manual;render()}else if(b.hasAttribute('data-am-reset')){cards[+b.dataset.amReset]=null;status='';raw='';clean();render()}});
  area.addEventListener('change',e=>{const t=e.target;if(t.id==='amFile'){scan(t.files[0]);return}if(t.id==='amLang'){lang=t.value;return}if(t.id==='amSlot'){slot=+t.value;return}
-  if(t.hasAttribute('data-am-type')){cards[+t.dataset.amType]=t.value?empty(t.value):null;render();return}
-  const i=+t.dataset.amEdit,card=cards[i];if(!card)return;
+  if(t.hasAttribute('data-am-type')){pairUncertain=false;cards[+t.dataset.amType]=t.value?empty(t.value):null;render();return}
+  const i=+t.dataset.amEdit,card=cards[i];if(!card)return;pairUncertain=false;
   if(t.hasAttribute('data-am-pass')){const j=+t.dataset.amPass,p=t.value;if(p&&card.passives?.some((x,n)=>n!==j&&x===p))return;card.passives=card.passives||[];card.passives[j]=p;card.passives=card.passives.filter(Boolean);refreshCard(i);return}
   const g=amData[card.key].groups[+(t.dataset.amGroup??t.dataset.amValue)],row=+t.dataset.amRow;if(!g)return;
   const chosen=card.rolls.filter(x=>g.stats.some(a=>a.id===x.key)),prev=chosen[row];
@@ -6069,7 +6166,7 @@ function ssaPage(){
  window.addEventListener('hashchange',()=>{if(location.hash!=='#calc-ssa'){ocrController.abort();if(ocrThumb){URL.revokeObjectURL(ocrThumb);ocrThumb=''}}},{signal:ocrController.signal});
 
  function opts(data,chosen,first){return '<option value="">'+first+'</option>'+Object.entries(data).map(([k,v])=>'<option value="'+k+'" '+(chosen===k?'selected':'')+'>'+esc(Array.isArray(v)?v[0]:v)+'</option>').join('')}
- function card(i){const c=cards[i];return '<section class="ssaCard" data-ssa-card="'+i+'"><div class="ssaCardHead"><h2>'+(i?'Новый амулет':'Текущий амулет')+'</h2><button type="button" data-ssa-reset="'+i+'">Сброс</button></div><div class="ssaPassGrid">'+c.pass.map((p,j)=>'<label>Пассивка '+(j+1)+'<select data-ssa-pass="'+j+'" aria-label="Пассивка '+(j+1)+'">'+opts(ssaPass,p,j?'Нет второй':'Выбери пассивку')+'</select></label>').join('')+'</div><div class="ssaColHead"><span>5 статов из игры</span><span>Значение</span></div>'+c.rolls.map((r,j)=>'<div class="ssaRoll"><select data-ssa-key="'+j+'" aria-label="Стат '+(j+1)+'">'+opts(ssaStats,r.key,'Стат '+(j+1))+'</select><input data-ssa-val="'+j+'" type="number" aria-label="Значение стата '+(j+1)+'" value="'+esc(r.value)+'" '+(r.key?'min="'+ssaStats[r.key][2]+'" max="'+ssaStats[r.key][3]+'" step="'+(r.key==='convert'?'.01':'1')+'" placeholder="'+ssaBounds(r.key)+'"':'disabled placeholder="—"')+'></div>').join('')+'<button type="button" class="ssaExample" data-ssa-example="'+i+'">Пример идеального 5/5</button><div class="ssaResult" aria-live="polite"></div></section>'}
+ function card(i){const c=cards[i];return '<section class="ssaCard" data-ssa-card="'+i+'"><div class="ssaCardHead"><h2>'+(i?'NEW · Новый амулет':'OLD · Текущий амулет')+'</h2><button type="button" data-ssa-reset="'+i+'">Сброс</button></div><div class="ssaPassGrid">'+c.pass.map((p,j)=>'<label>Пассивка '+(j+1)+'<select data-ssa-pass="'+j+'" aria-label="Пассивка '+(j+1)+'">'+opts(ssaPass,p,j?'Нет второй':'Выбери пассивку')+'</select></label>').join('')+'</div><div class="ssaColHead"><span>5 статов из игры</span><span>Значение</span></div>'+c.rolls.map((r,j)=>'<div class="ssaRoll"><select data-ssa-key="'+j+'" aria-label="Стат '+(j+1)+'">'+opts(ssaStats,r.key,'Стат '+(j+1))+'</select><input data-ssa-val="'+j+'" type="number" aria-label="Значение стата '+(j+1)+'" value="'+esc(r.value)+'" '+(r.key?'min="'+ssaStats[r.key][2]+'" max="'+ssaStats[r.key][3]+'" step="'+(r.key==='convert'?'.01':'1')+'" placeholder="'+ssaBounds(r.key)+'"':'disabled placeholder="—"')+'></div>').join('')+'<button type="button" class="ssaExample" data-ssa-example="'+i+'">Пример идеального 5/5</button><div class="ssaResult" aria-live="polite"></div></section>'}
  function render(){
   area.innerHTML='<div class="ssaOptions"><div class="ssaColors" aria-label="Цвет улья"><button type="button" data-ssa-color="blue" aria-pressed="'+(color==='blue')+'">Синий улей</button><button type="button" data-ssa-color="red" aria-pressed="'+(color==='red')+'">Красный улей</button></div><label>Стадия<select id="ssaStage"><option value="early" '+(stage==='early'?'selected':'')+'>Первый SSA / переход</option><option value="late" '+(stage==='late'?'selected':'')+'>Развитый цветной улей</option></select></label>'+(color==='blue'?'<label>Стиль<select id="ssaMode"><option value="normal" '+(mode==='normal'?'selected':'')+'>Обычный фарм / макрос</option><option value="active" '+(mode==='active'?'selected':'')+'>Ручная игра / RBC</option></select></label>':'')+'<button type="button" id="ssaCompare" aria-pressed="'+compare+'">'+(compare?'− Убрать сравнение':'+ Сравнить с другим')+'</button></div>'+ocrBox()+'<div class="ssaIdeal"><b>Цель 5/5</b><div id="ssaIdealStats"></div><small id="ssaIdealPass"></small></div><div class="ssaCards '+(compare?'ssaPair':'')+'">'+card(0)+(compare?card(1):'')+'</div><div id="ssaVerdict" class="ssaVerdict" aria-live="polite" '+(compare?'':'hidden')+'></div><details class="sourceFold"><summary>Как считается 5/5</summary><p>Пять разных дополнительных статов; обязательная ×2.5 Capacity и пассивки не входят в счёт. Даже 5/5 может быть слабым, если значения низкие или нет нужной пассивки. Качество ролла — среднее положение совпавших статов между их минимумом и максимумом; это не процент мёда. На синем для RBC Bee Gather Pollen бывает полезной альтернативой BAR, но стандартный счёт не меняется.</p></details>';
   update();
