@@ -1,0 +1,3 @@
+CREATE TABLE IF NOT EXISTS board(id INTEGER PRIMARY KEY CHECK(id=1), pixels TEXT NOT NULL CHECK(length(pixels)=16384), rev INTEGER NOT NULL DEFAULT 0);
+CREATE TABLE IF NOT EXISTS cooldown(actor TEXT PRIMARY KEY, last_at INTEGER NOT NULL, nonce TEXT NOT NULL);
+INSERT OR IGNORE INTO board(id,pixels,rev) VALUES(1,replace(printf('%16384s',''),' ','0'),0);

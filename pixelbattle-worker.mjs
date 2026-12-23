@@ -1,0 +1,43 @@
+const ORIGIN='https://daniel10k0.github.io', SIZE=128, PALETTE='0123456789abcdefghijklmno', WAIT=3000;
+const json=(val,status=200,extra={})=>new Response(JSON.stringify(val),{status,headers:{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store','Access-Control-Allow-Origin':ORIGIN,'Access-Control-Allow-Methods':'GET,POST,OPTIONS','Access-Control-Allow-Headers':'Content-Type','Vary':'Origin',...extra}});
+async function actorKey(req){
+ const ip=req.headers.get('CF-Connecting-IP');
+ if(!ip)return null;
+ // Short-lived pseudonymous identifier, not a client's supplied ID.
+ const material=new TextEncoder().encode('pchelobazar-pixels-v1|'+ip);
+ const digest=await crypto.subtle.digest('SHA-256',material);
+ return [...new Uint8Array(digest)].map(x=>x.toString(16).padStart(2,'0')).join('');
+}
+export default {async fetch(req,env,ctx){
+ const u=new URL(req.url);
+ if(req.method==='OPTIONS')return new Response(null,{status:204,headers:{'Access-Control-Allow-Origin':ORIGIN,'Access-Control-Allow-Methods':'GET,POST,OPTIONS','Access-Control-Allow-Headers':'Content-Type','Access-Control-Max-Age':'86400','Vary':'Origin'}});
+ if(req.headers.get('Origin') && req.headers.get('Origin')!==ORIGIN)return json({error:'origin'},403);
+ try{
+  if(req.method==='GET'&&(u.pathname==='/'||u.pathname==='/board')){
+   const b=await env.DB.prepare('SELECT pixels,rev FROM board WHERE id=1').first();
+   if(!b||b.pixels.length!==SIZE*SIZE)return json({error:'unavailable'},503);
+   return json({size:SIZE,rev:b.rev,pixels:b.pixels,cooldown:WAIT});
+  }
+  if(req.method!=='POST'||u.pathname!=='/place')return json({error:'not_found'},404);
+  if(!req.headers.get('Content-Type')?.startsWith('application/json'))return json({error:'invalid'},415);
+  if(Number(req.headers.get('Content-Length')||0)>512)return json({error:'invalid'},413);
+  let p;try{const t=await req.text();if(t.length>512)return json({error:'invalid'},413);p=JSON.parse(t)}catch{return json({error:'invalid'},400)}
+  if(!p||!Number.isInteger(p.x)||!Number.isInteger(p.y)||p.x<0||p.y<0||p.x>=SIZE||p.y>=SIZE||typeof p.color!=='string'||p.color.length!==1||!PALETTE.includes(p.color))return json({error:'invalid'},400);
+  const actor=await actorKey(req);if(!actor)return json({error:'unavailable'},503);
+  const now=Date.now(),nonce=crypto.randomUUID(),i=p.y*SIZE+p.x;
+  // D1 batch is atomic: a failed cooldown update cannot change the board.
+  const statements=[
+   env.DB.prepare('INSERT INTO cooldown(actor,last_at,nonce) VALUES(?,?,?) ON CONFLICT(actor) DO UPDATE SET last_at=excluded.last_at,nonce=excluded.nonce WHERE excluded.last_at - cooldown.last_at >= ?').bind(actor,now,nonce,WAIT),
+   env.DB.prepare('UPDATE board SET pixels=substr(pixels,1,?) || ? || substr(pixels,?),rev=rev+1 WHERE id=1 AND EXISTS(SELECT 1 FROM cooldown WHERE actor=? AND nonce=?)').bind(i,p.color,i+2,actor,nonce),
+   env.DB.prepare('SELECT last_at FROM cooldown WHERE actor=?').bind(actor),
+   env.DB.prepare('SELECT pixels,rev FROM board WHERE id=1')
+  ];
+  const [reservation,write,last,b]=await env.DB.batch(statements);
+  const board=b.results?.[0],retry=Math.max(0,Number(last.results?.[0]?.last_at||now)+WAIT-Date.now());
+  if(!board)return json({error:'unavailable'},503);
+  // Drop old rate keys occasionally; no account or raw IP is retained.
+  if(Math.random()<0.03)ctx.waitUntil(env.DB.prepare('DELETE FROM cooldown WHERE last_at < ?').bind(now-86400000).run().catch(()=>{}));
+  if(!reservation.meta.changes||!write.meta.changes)return json({error:'cooldown',retryAfterMs:retry||1,size:SIZE,rev:board.rev,pixels:board.pixels},429);
+  return json({ok:true,retryAfterMs:retry,size:SIZE,rev:board.rev,pixels:board.pixels});
+ }catch(e){return json({error:'unavailable'},503)}
+}};
