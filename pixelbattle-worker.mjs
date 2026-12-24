@@ -1,5 +1,6 @@
-const ORIGIN='https://daniel10k0.github.io', SIZE=128, PALETTE='0123456789abcdefghijklmno', WAIT=3000;
-const json=(val,status=200,extra={})=>new Response(JSON.stringify(val),{status,headers:{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store','Access-Control-Allow-Origin':ORIGIN,'Access-Control-Allow-Methods':'GET,POST,OPTIONS','Access-Control-Allow-Headers':'Content-Type','Vary':'Origin',...extra}});
+const ORIGINS=new Set(['https://daniel10k0.github.io','https://pchelobazar.pages.dev']);
+const SIZE=128, PALETTE='0123456789abcdefghijklmno', WAIT=3000;
+
 async function actorKey(req){
  const ip=req.headers.get('CF-Connecting-IP');
  if(!ip)return null;
@@ -10,8 +11,10 @@ async function actorKey(req){
 }
 export default {async fetch(req,env,ctx){
  const u=new URL(req.url);
- if(req.method==='OPTIONS')return new Response(null,{status:204,headers:{'Access-Control-Allow-Origin':ORIGIN,'Access-Control-Allow-Methods':'GET,POST,OPTIONS','Access-Control-Allow-Headers':'Content-Type','Access-Control-Max-Age':'86400','Vary':'Origin'}});
- if(req.headers.get('Origin') && req.headers.get('Origin')!==ORIGIN)return json({error:'origin'},403);
+ const origin=req.headers.get('Origin'),corsOrigin=ORIGINS.has(origin)?{'Access-Control-Allow-Origin':origin}:{};
+ const json=(val,status=200,extra={})=>new Response(JSON.stringify(val),{status,headers:{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store',...corsOrigin,'Access-Control-Allow-Methods':'GET,POST,OPTIONS','Access-Control-Allow-Headers':'Content-Type','Vary':'Origin',...extra}});
+ if(origin&&!ORIGINS.has(origin))return json({error:'origin'},403);
+ if(req.method==='OPTIONS')return new Response(null,{status:204,headers:{...corsOrigin,'Access-Control-Allow-Methods':'GET,POST,OPTIONS','Access-Control-Allow-Headers':'Content-Type','Access-Control-Max-Age':'86400','Vary':'Origin'}});
  try{
   if(req.method==='GET'&&(u.pathname==='/'||u.pathname==='/board')){
    const b=await env.DB.prepare('SELECT pixels,rev FROM board WHERE id=1').first();
