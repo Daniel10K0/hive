@@ -2240,10 +2240,12 @@ header nav .end{display:inline-flex}
  </div>
 </dialog>
 
-<section id="autoHive" class="ah" hidden aria-labelledby="ahTitle">
+<style>
+.sxPaste{border:2px dashed #568b85;border-radius:16px;padding:20px;display:grid;gap:6px;cursor:pointer;background:#163437;color:#d4fcf0;text-align:center;margin:10px 0 16px}.sxPaste:hover,.sxPaste:focus-visible,.sxPaste.sxDrag{border-color:#ffd17e;background:#244343;outline:0}.sxPaste small{color:#b4cfca}.sxBox{border-color:#518782!important}.sxPlanList{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(min(100%,205px),1fr));margin:12px 0}.sxPlan{text-align:left;display:grid;gap:5px;align-content:start;padding:12px!important;white-space:normal!important;min-width:0}.sxPlan span{font-weight:800}.sxPlan small{font-weight:400;line-height:1.35;white-space:normal}.sxPlan[aria-pressed=true],.sxSteps button[aria-pressed=true]{border-color:#ffc864;background:#624c2c;color:#fff4d8}.sxDetail{padding:12px;border:1px solid #416764;border-radius:14px;min-width:0}.sxDetail p{white-space:pre-line}.sxDetail ol{padding-left:22px;line-height:1.6}.sxDiagram{display:block;width:100%;height:auto;border-radius:10px;margin:12px 0;background:#10292b}.sxSteps{flex-wrap:wrap}.ah #ahGrid button.pending{border-color:#e4b453}.ah #ahGrid button.pending:not(.ok) small{color:#ffc86e}.ah #ahGrid button.sxUnsure{outline:2px dashed #d69a58;outline-offset:-3px}.ah #ahGrid button small{font-size:11px}@media(max-width:520px){.sxPaste{padding:14px}.sxDetail{padding:8px}}
+</style><section id="autoHive" class="ah" hidden aria-labelledby="ahTitle">
  <header class="ahHero"><span class="ahEyebrow">HIVE BUILDER / АВТО-ПОМОЩНИК</span>
  <h1 id="ahTitle">Кого менять в твоём улье?</h1>
- <p>Добавь улей и проверь пчёл. Помощник подскажет, кого оставить или заменить.</p></header>
+ <p>Вставь скрин (Ctrl+V), получи схему свапов и рекомендации. <a href="#ahStep1" id="ahQuickJump">Перейти к распознаванию ↓</a></p></header>
 <section id="hiveQuestions" class="ahBox qHive" aria-labelledby="hqTitle">
  <h2 id="hqTitle">Спроси по гайдам</h2>
  <p>Ответ по гайдам с учётом твоего улья.</p>
@@ -2264,6 +2266,9 @@ header nav .end{display:inline-flex}
 
  <section class="ahBox" aria-labelledby="ahStep1">
   <h2 id="ahStep1">1 · Добавь улей</h2>
+  <div id="ahPasteZone" class="sxPaste" tabindex="0" role="button" aria-label="Вставить скриншот улья">
+   <strong>📷 Вставь скрин улья · Ctrl+V</strong><small>или перетащи сюда изображение / нажми, чтобы выбрать файл</small>
+  </div>
   <div class="ahInputs"><label>Скриншот улья<input id="ahFile" type="file" accept="image/png,image/jpeg,image/webp"></label>
   <label>Сколько сот открыто?<input id="ahSlots" type="number" value="25" min="1" max="50" inputmode="numeric"></label></div>
   <div class="ahActions"><button type="button" id="ahFromBuilder">Взять улей из конструктора</button><button type="button" id="ahManual">Ввести состав вручную</button></div>
@@ -2274,8 +2279,8 @@ header nav .end{display:inline-flex}
    <div class="ahActions"><button id="ahReselect" type="button">Заново отметить соты</button><button class="primary" id="ahRecognize" type="button" disabled>Распознать пчёл</button></div>
   </div>
   <p id="ahStatus" role="status"></p>
-  <div id="ahReview" hidden><h3>Проверь распознавание</h3><p>Проверь пчёл и укажи Gifted. Мутации и Beequips не распознаются.</p>
-   <div class="ahActions"><button type="button" id="ahAccept">Подтвердить уверенные варианты</button></div>
+  <div id="ahReview" hidden><h3>Проверь распознавание</h3><p>Нажми на неверную соту и выбери пчелу. Жёлтые рамки не доказывают Gifted; мутации и Beequips проверяй в игре.</p>
+   <div class="ahActions"><button type="button" id="ahAccept">Принять уверенные догадки</button><button type="button" id="ahAcceptAll">Я проверил весь состав</button><button type="button" id="ahGiftAll">Все пчёлы Gifted (проверил)</button></div>
    <p id="ahCounts" role="status"></p><div id="ahGrid" aria-label="Соты улья"></div>
    <div id="ahEditor" hidden><h3 id="ahCellTitle">Сота</h3><div class="ahInputs">
    <label>Пчела<select id="ahBee"></select></label>
@@ -2284,7 +2289,14 @@ header nav .end{display:inline-flex}
    <div id="ahCandidates" class="ahActions"></div><button id="ahConfirm" class="primary" type="button">Подтвердить соту</button></div>
   </div>
  </section>
- <section class="ahBox" aria-labelledby="ahStep2"><h2 id="ahStep2">2 · Расскажи, как играешь</h2>
+ <section class="ahBox sxBox" id="ahSwapBox" aria-labelledby="ahSwapTitle"><h2 id="ahSwapTitle">2 · Комбо и свапы по скрину</h2>
+ <p>Подбери комбо без перестройки улья. Получишь исходный скрин с отмеченными сотами, шаги и итоговую схему.</p>
+ <div class="ahInputs"><label>Цель<select id="ahSwapGoal"><option value="red">Красная пыльца</option><option value="blue">Синяя пыльца</option><option value="white">Белая пыльца</option><option value="quest">Квесты · Lobs / Inspire</option><option value="mixed">Смешанный</option><option value="attack">Урон</option></select></label>
+ <label>Максимум Slot Swapper<select id="ahSwapBudget"><option value="1">1 свап</option><option value="2" selected>2 свапа</option><option value="3">3 свапа</option></select></label>
+ <label class="ahWide ahCheck"><input id="ahSwapReplace" type="checkbox"> Допустить одну условную замену пчелы</label>
+ <label id="ahSacrificeLabel" class="ahWide" hidden>Какую соту готов заменить?<select id="ahSacrifice"><option value="">Не выбрана · только безопасные дубликаты</option></select><small>Выбери только если готов потерять её Gifted, мутацию или уникальный бонус. Event и Mythic защищены.</small></label></div>
+ <div class="ahActions"><button id="ahSwapRun" type="button" class="primary">Найти перестановки и показать схему</button></div><div id="ahSwapResults" hidden aria-live="polite"></div></section>
+ <section class="ahBox" aria-labelledby="ahStep2"><h2 id="ahStep2">3 · Расскажи, как играешь</h2>
   <form id="ahForm"><div class="ahInputs">
    <label>Куда хочешь двигаться?<select id="ahGoal"><option value="mixed">Смешанный / делаю квесты</option><option value="blue">Синий / фарм</option><option value="red">Красный / бусты и атака</option><option value="white">Белый / Goo и активные бусты</option><option value="attack">Урон / испытания</option></select></label>
    <label>Какой у тебя SSA?<select id="ahSsa"><option value="none">Нет / не знаю</option><option value="pop">Pop Star</option><option value="scorch">Scorching Star</option><option value="gummy">Gummy Star</option><option value="other">Другой</option></select></label>
@@ -4424,7 +4436,7 @@ board();panel();gallery()
  const imgCanvas=document.createElement('canvas'), ic=imgCanvas.getContext('2d',{willReadFrequently:true});
  const size=25, options=()=>Math.min(50,Math.max(1,Number(el('Slots').value)||1));
  let roster=[], selected=-1, anchors=[], photo=false, busy=false, fileEpoch=0, models;
- const blank=()=>({b:'',g:false,m:'',q:null,verified:false,guess:[]});
+ const blank=()=>({b:'',g:false,m:'',q:null,verified:false,guess:[],starUnknown:true,mutationUnknown:true,equipUnknown:true});
  const emptyLabel='— Пустая сота —', unknownLabel='— Не знаю —';
  const info=(text)=>{el('Status').textContent=text};
  const lookup=Object.fromEntries(B.map(b=>[b.name,b]));
@@ -4436,7 +4448,7 @@ board();panel();gallery()
   if(selected>=roster.length)selected=-1;
  }
  function counts(seq){return seq.reduce((acc,x)=>{if(x&&lookup[x.b])acc[x.b]=(acc[x.b]||0)+1;return acc},Object.create(null));}
- function invalidate(){el('Result').hidden=true;}
+ function invalidate(){el('Result').hidden=true;clearSwap();}
  function render(){
   el('Review').hidden=!roster.length;
   const n=roster.filter(x=>x.verified).length,se=roster.filter(x=>x.verified&&lookup[x.b]).length;
@@ -4448,16 +4460,20 @@ board();panel();gallery()
    const i=r*5+c,x=roster[i];
    if(!x){grid.append(document.createElement('span'));continue;}
    const b=document.createElement('button');b.type='button';b.dataset.cell=i;
-   b.className=x.verified?'ok':x.b?'pending':'';
+   b.className=x.verified?'ok':x.b?'pending'+(!x.confident?' sxUnsure':''):'';
    b.setAttribute('aria-pressed',String(selected===i));
    let state=x.b==='_'?'Пусто':x.b||'?';
    if(x.b&&x.b!=='_')b.innerHTML=icon(x.b);
    const name=document.createElement('span');name.textContent=(x.g?'★ ':'')+state;b.append(name);
-   const small=document.createElement('small');small.textContent='#'+(i+1)+(x.verified?' ✓':'');b.append(small);
+   const small=document.createElement('small');small.textContent='#'+(i+1)+(x.verified?' ✓':x.b?' ?':'');b.append(small);
    b.setAttribute('aria-label','Сота '+(i+1)+' · '+state+(x.verified?' · проверена':' · не подтверждена'));
    b.onclick=()=>edit(i,true);grid.append(b);
   }
   showEditor();draw();
+  const select=el('Sacrifice'),prior=select.value;
+  select.replaceChildren(new Option('Не выбрана · только безопасные дубликаты',''));
+  roster.forEach((v,i)=>{if(v.verified&&lookup[v.b]&&!['Event','Mythic'].includes(lookup[v.b].rarity))select.add(new Option('#'+(i+1)+' · '+v.b+(v.g?' ★':''),String(i)));});
+  if([...select.options].some(o=>o.value===prior))select.value=prior;
  }
  function showEditor(){
   const x=roster[selected];el('Editor').hidden=!x;if(!x)return;
@@ -4473,7 +4489,7 @@ board();panel();gallery()
  }
  el('Confirm').onclick=()=>{
   const x=roster[selected];if(!x)return;const b=el('Bee').value;
-  roster[selected]={b,g:!!lookup[b]&&el('Gift').checked,m:lookup[b]?el('Mut').value:'',q:x.b===b?x.q:null,verified:!!b,guess:x.guess};
+  roster[selected]={b,g:!!lookup[b]&&el('Gift').checked,m:lookup[b]?el('Mut').value:'',q:x.b===b?x.q:null,verified:!!b,guess:x.guess,starUnknown:false,mutationUnknown:false,equipUnknown:x.equipUnknown};
   const next=roster.findIndex((v,i)=>i>selected&&!v.verified);
   invalidate();edit(next<0?selected:next);
  };
@@ -4481,12 +4497,21 @@ board();panel();gallery()
   for(const x of roster)if(x.confident&&!x.verified){
    x.verified=true;
    // Absence of a confirmed star must not be used to replace a bee from a screenshot.
-   x.starUnknown=true;
+   x.starUnknown=x.starUnknown!==false;
   }
   invalidate();render();
  };
+ el('AcceptAll').onclick=()=>{
+  if(!roster.length||roster.some(x=>!x.b)){info('Сначала выбери пчелу или пустую соту для всех знаков вопроса.');return;}
+  if(!confirm('Подтверждаешь, что проверил названия всех пчёл и пустые соты? Это важно для точных перестановок.'))return;
+  for(const x of roster)x.verified=true;invalidate();render();info('Состав подтверждён. Выбери цель и нажми «Найти перестановки».');
+ };
+ el('GiftAll').onclick=()=>{
+  if(!roster.length||!confirm('Все пчёлы в этом улье действительно Gifted? Нажми OK только после проверки в игре.'))return;
+  for(const x of roster)if(lookup[x.b]){x.g=true;x.starUnknown=false;}invalidate();render();
+ };
  el('Slots').onchange=()=>{
-  el('Slots').value=options();if(roster.length){resize();render();}
+  el('Slots').value=options();if(photo){anchors=[];roster=[];selected=-1;render();syncMarkers();info('Число сот изменено. Отметь три центра заново.');}else if(roster.length){resize();render();}
   invalidate();
  };
  el('Manual').onclick=()=>{
@@ -4495,8 +4520,8 @@ board();panel();gallery()
  };
  el('FromBuilder').onclick=()=>{
   if(!hive.some(Boolean)){info('В конструкторе пока нет пчёл. Добавь их там или введи состав здесь.');return;}
-  el('Slots').value=Math.max(options(),hive.findLastIndex(Boolean)+1);
-  roster=Array.from({length:options()},(_,i)=>({...blank(),...(hive[i]||{b:'_'}),verified:true}));
+  photo=false;anchors=[];el('Photo').hidden=true;el('Slots').value=Math.max(options(),hive.findLastIndex(Boolean)+1);
+  roster=Array.from({length:options()},(_,i)=>({...blank(),...(hive[i]||{b:'_'}),verified:true,starUnknown:false,mutationUnknown:false,equipUnknown:false}));
   selected=-1;invalidate();render();info('Состав скопирован из конструктора. Сам конструктор не изменён.');
  };
  function projection(i){
@@ -4521,15 +4546,58 @@ board();panel();gallery()
   'Проверь, что точки лежат на центрах сот. Если нет, отметь их заново.'
  ];
  function syncMarkers(){el('Anchor').textContent=(typeof anchorText[anchors.length]==='function'?anchorText[anchors.length]():anchorText[anchors.length]);el('Recognize').disabled=anchors.length!==3||busy;draw();}
- el('Reselect').onclick=()=>{if(!busy){anchors=[];syncMarkers()}};
+ el('Reselect').onclick=()=>{if(!busy){anchors=[];roster=[];selected=-1;render();invalidate();syncMarkers()}};
  canvas.addEventListener('click',e=>{
   if(!photo||busy)return;
   const rect=canvas.getBoundingClientRect();const p=[(e.clientX-rect.x)*canvas.width/rect.width,(e.clientY-rect.y)*canvas.height/rect.height];
   if(anchors.length<3){anchors.push(p);syncMarkers();}
   else if(roster.length){const distances=roster.map((_,i)=>Math.hypot(...projection(i).map((v,j)=>v-p[j])));const d=Math.min(...distances);if(d<Math.hypot(anchors[2][0]-anchors[0][0],anchors[2][1]-anchors[0][1])*.6/anchorRise())edit(distances.indexOf(d));}
  });
- el('File').onchange=async e=>{
-  const file=e.target.files[0];if(!file)return;
+ // Automatic lattice proposal: detect connected golden wax, then check ring alignment.
+ // No network requests; geometry is provisional until the player sees the markers.
+ function autoAnchors(){
+  const scale=Math.min(1,420/Math.max(imgCanvas.width,imgCanvas.height)),w=Math.round(imgCanvas.width*scale),h=Math.round(imgCanvas.height*scale);
+  if(w<80||h<80)return null;
+  const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(imgCanvas,0,0,w,h);
+  const a=g.getImageData(0,0,w,h).data,n=w*h,m=new Uint8Array(n),d=new Uint8Array(n),seen=new Uint8Array(n),q=new Int32Array(n);
+  for(let i=0;i<n;i++){const j=i*4,r=a[j],gg=a[j+1],b=a[j+2];m[i]=+(r>125&&gg>74&&b<gg*.68&&r>gg*.94&&r-gg<135);}
+  for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++){let i=y*w+x;d[i]=m[i]||m[i-1]||m[i+1]||m[i-w]||m[i+w];}
+  let largest=null;
+  for(let i=0;i<n;i++){if(!d[i]||seen[i])continue;let head=0,end=1,x0=w,x1=0,y0=h,y1=0;q[0]=i;seen[i]=1;
+   while(head<end){let j=q[head++],x=j%w,y=Math.floor(j/w);x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y);
+    for(let k of [x>0?j-1:-1,x<w-1?j+1:-1,y>0?j-w:-1,y<h-1?j+w:-1])if(k>=0&&d[k]&&!seen[k]){seen[k]=1;q[end++]=k;}
+   }
+   if(!largest||end>largest.n)largest={n:end,x0,x1,y0,y1};
+  }
+  if(!largest||largest.n<600)return null;
+  const {x0,x1,y0,y1}=largest,W=x1-x0-1,H=y1-y0-1,sx=W/5.5;
+  if(sx<10||H<1.6*sx||H>13*sx||largest.n/(W*H)<.13)return null;
+  // approximate flat-top hex outer border; measure several points along the top/bottom and slopes.
+  const pix=(x,y)=>{x=Math.round(x);y=Math.round(y);return x>=0&&x<w&&y>=0&&y<h?m[y*w+x]:0};
+  const ring=[[0,-.47],[-.2,-.47],[.2,-.47],[0,.47],[-.2,.47],[.2,.47],[-.51,-.25],[.51,-.25],[-.51,.25],[.51,.25],[-.66,0],[.66,0]];
+  const score=(ox,oy,dx,dy,slots)=>{
+   let total=0,num=0;
+   for(let i=0;i<slots;i++){let [col,row]=xy(i),x=ox+dx*col,y=oy-dy*row/2;
+    if(x<0||x>w||y<0||y>h)return -1;
+    for(const [u,v] of ring){total+=Math.max(pix(x+u*dx,y+v*dy),pix(x+u*dx+1,y+v*dy),pix(x+u*dx-1,y+v*dy));num++;}
+   }return total/num;
+  };
+  let best=null,est=Math.max(2,Math.min(10,Math.round(H/(sx*.95)-.5)));
+  for(let rows=Math.max(2,est-2);rows<=Math.min(10,est+2);rows++){
+   let slots=rows*5,dy=H/(rows+.5);
+   if(dy/sx<.7||dy/sx>1.3)continue;
+   for(const k of [.97,1,1.03])for(const a of [-.08,0,.08])for(const b of [-.08,0,.08]){
+    let dx=sx*k,ox=x0+W/2-2*dx+a*sx,oy=y1-dy*.5+b*dy,s=score(ox,oy,dx,dy,slots);
+    // favor physically plausible geometry, but do not assume count is exact.
+    s-=Math.abs(dy/sx-.95)*.08;
+    if(!best||s>best.s)best={s,slots,ox,oy,dx,dy};
+   }
+  }
+  if(!best||best.s<.67)return null;
+  const slots=best.slots,dx=sx,dy=H/(slots/5+.7),ox=(x0+x1)/2-2*dx,oy=(y0+y1)/2+dy*(slots/10-.25);return {slots,anchors:[[ox/scale,oy/scale],[(ox+4*dx)/scale,oy/scale],[ox/scale,(oy-dy*(Math.floor((slots-1)/5)))/scale]]};
+ }
+ async function loadPhoto(file){
+  if(!file)return;
   if(!['image/png','image/jpeg','image/webp'].includes(file.type)||file.size>20*1024*1024){info('Выбери PNG, JPG или WebP до 20 МБ.');return;}
   const token=++fileEpoch,url=URL.createObjectURL(file);
   try{
@@ -4538,13 +4606,25 @@ board();panel();gallery()
    canvas.width=imgCanvas.width=Math.round(img.naturalWidth*scale);canvas.height=imgCanvas.height=Math.round(img.naturalHeight*scale);
    ic.drawImage(img,0,0,imgCanvas.width,imgCanvas.height);
    photo=true;anchors=[];busy=false;el('Photo').hidden=false;roster=[];selected=-1;render();invalidate();syncMarkers();
-   info('Скриншот загружен. Укажи число открытых сот и отметь три центра.');
+   const auto=autoAnchors();if(auto){el('Slots').value=auto.slots;anchors=auto.anchors;syncMarkers();info('Предварительно найдено '+auto.slots+' сот. Проверяю пчёл…');el('Recognize').click();}else info('Не удалось автоматически определить сетку. Сделай скрин прямо спереди или укажи число сот и отметь три центра вручную.');
   }catch{if(token===fileEpoch)info('Не удалось прочитать изображение. Попробуй сохранить скрин в PNG.');}
   finally{URL.revokeObjectURL(url);}
- };
+ }
+ el('File').onchange=e=>loadPhoto(e.target.files[0]);
+ const zone=el('PasteZone');zone.onclick=()=>el('File').click();
+ zone.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();el('File').click();}};
+ zone.ondragover=e=>{e.preventDefault();zone.classList.add('sxDrag');};
+ zone.ondragleave=()=>zone.classList.remove('sxDrag');
+ zone.ondrop=e=>{e.preventDefault();zone.classList.remove('sxDrag');loadPhoto([...e.dataTransfer.files].find(f=>f.type.startsWith('image/')));};
+ document.addEventListener('paste',e=>{
+  if(location.hash!=='#auto-helper')return;
+  const item=[...(e.clipboardData?.items||[])].find(x=>x.type.startsWith('image/'));
+  const f=item?.getAsFile()||[...(e.clipboardData?.files||[])].find(x=>x.type.startsWith('image/'));
+  if(f){e.preventDefault();loadPhoto(f);}
+ });
  function rgb(css){return css.match(/\d+/g).map(Number);}
  const layout=Array.from({length:size*size},(_,i)=>[(i%size+.5)/size-.5,(Math.floor(i/size)+.5)/size-.5]).filter(([x,y])=>Math.abs(x)<.43&&Math.abs(y)<.43&&!(x<-.10&&y>-.11));
- const luminosity=(r,g,b)=>.299*r+.587*g+.114*b;
+ const lum=(r,g,b)=>.299*r+.587*g+.114*b;
  function unit(v){const mean=v.reduce((s,n)=>s+n,0)/v.length;const d=Math.sqrt(v.reduce((s,n)=>s+(n-mean)**2,0));return {v:v.map(n=>(n-mean)/(d||1)),d:d/Math.sqrt(v.length)};}
  function hue(r,g,b){
   const max=Math.max(r,g,b),min=Math.min(r,g,b),d=max-min;
@@ -4555,19 +4635,14 @@ board();panel();gallery()
   if(models)return models;
   models=await Promise.all(B.map(async b=>{
    const img=new Image();img.src=b.png;await img.decode();
-   const c=document.createElement('canvas');c.width=c.height=size;const g=c.getContext('2d',{willReadFrequently:true});
-   const color=rgb(b.fill),tints={dark:[20,20,23],red:[243,73,45],blue:[59,142,209]};
-   const mix=tints[b.tint],variants=[];
-   for(const ratio of [.68,.82,.98,1.14])for(const offset of [-.12,0,.10]){
-    g.clearRect(0,0,size,size);const w=size*ratio;g.drawImage(img,(size-w)/2,(size-w)/2+size*offset,w,w);
+   const c=document.createElement('canvas');c.width=c.height=size;const g=c.getContext('2d',{willReadFrequently:true}),color=rgb(b.fill),variants=[];
+   for(const ratio of [.65,.78,.92,1.06,1.20])for(const offY of [-.12,-.05,.02,.09])for(const offX of [-.06,.02,.10]){
+    g.clearRect(0,0,size,size);const w=size*ratio;g.drawImage(img,(size-w)/2+size*offX,(size-w)/2+size*offY,w,w);
     const pix=g.getImageData(0,0,size,size).data;
-    // Render the same portrait masks the hive builder uses, on their rarity color.
-    variants.push(unit(layout.map(([x,y])=>{
-     const j=(Math.floor((x+.5)*size)+size*Math.floor((y+.5)*size))*4,a=pix[j+3]/255;
-     return a;
-    })).v);
+    const mask=layout.map(([x,y])=>pix[(Math.floor((x+.5)*size)+size*Math.floor((y+.5)*size))*4+3]/255);
+    variants.push(unit(mask).v);
    }
-   return {b:b.name,color:hue(...color),variants};
+   return {b:b.name,color:hue(...color),tint:b.tint||'dark',variants};
   }));
   return models;
  }
@@ -4577,20 +4652,21 @@ board();panel();gallery()
  }
  function scan(data,w,h,at,sx,sy,gallery){
   const pixel=(x,y)=>patchRGB(data,w,h,at[0]+x*sx,at[1]+y*sy);
-  const near=layout.filter(([x,y])=>Math.abs(x)>.29&&Math.abs(y)<.35).map(([x,y])=>pixel(x,y));
-  // Rarity color generally covers most of the hex even when glare shifts its intensity.
-  const background=[0,1,2].map(j=>near.map(p=>p[j]).sort((a,b)=>a-b)[Math.floor(near.length/2)]);
-  const color=hue(...background),bright=luminosity(...background);
-  const center=unit(layout.map(([x,y])=>{
-   const p=pixel(x,y);let d=Math.hypot(...p.map((v,j)=>v-background[j]));
-   // Ignore mostly white level digits on colored cells and yellow bevels around them.
-   if(Math.min(...p)>195&&Math.max(...p)-Math.min(...p)<42&&color[2]>.23)d*=.22;
-   if(p[0]>175&&p[1]>75&&p[2]<55&&color[2]>.25&&Math.abs(x)>.30)d*=.32;
-   return Math.min(110,d);
-  }));
-  if(center.d<10||bright<30)return [];
-  const rgbBonus=t=>Math.max(0,1-(Math.hypot(color[0]-t[0],color[1]-t[1])*Math.min(color[2],t[2])+.5*Math.abs(color[2]-t[2])));
-  return gallery.map(t=>({b:t.b,score:Math.max(...t.variants.map(v=>v.reduce((sum,n,i)=>sum+n*center.v[i],0)))*.76+rgbBonus(t.color)*.24})).sort((a,b)=>b.score-a.score).slice(0,3);
+  const samples=layout.map(([x,y])=>pixel(x,y)),colors=samples.map(p=>hue(...p));
+  const hueMatch=(p,t)=>Math.max(0,1-(Math.hypot(p[0]-t[0],p[1]-t[1])*Math.min(p[2],t[2])+.6*Math.abs(p[2]-t[2])));
+  // Use matching background fraction, not median of a partially covered face.
+  const bgScore=t=>{let scores=colors.map(p=>hueMatch(p,t)).sort((a,b)=>b-a);return .55*scores.slice(0,Math.ceil(scores.length*.44)).reduce((s,n)=>s+n,0)/Math.ceil(scores.length*.44)+.45*scores.filter(v=>v>.78).length/scores.length;};
+  const background=[0,1,2].map(j=>samples.map(p=>p[j]).sort((a,b)=>a-b)[Math.floor(samples.length*.55)]);
+  const signals={dark:unit(samples.map(([r,g,b])=>Math.max(0,Math.min(120,(155-lum(r,g,b))*1.5)))),red:unit(samples.map(([r,g,b])=>Math.max(0,Math.min(120,(r-g)*1.3,(r-b)*1.1)))),blue:unit(samples.map(([r,g,b])=>Math.max(0,Math.min(120,(b-r)*1.8,(190-r)*1.1))))};
+  // General contrast supplements the hue-specific masks for glare and multicolored icons.
+  const general=unit(samples.map(p=>Math.min(140,Math.hypot(...p.map((v,j)=>v-background[j])))));
+  if(Math.max(general.d,...Object.values(signals).map(u=>u.d))<7)return [];
+  return gallery.map(t=>{
+   const signal=signals[t.tint],bg=bgScore(t.color);
+   let score=-1;
+   for(const v of t.variants){let a=0,b=0;for(let i=0;i<v.length;i++){a+=v[i]*signal.v[i];b+=v[i]*general.v[i];}score=Math.max(score,a*.83+b*.17);}
+   return {b:t.b,score:score*.66+bg*.34};
+  }).sort((a,b)=>b.score-a.score).slice(0,3);
  }
  el('Recognize').onclick=async()=>{
   if(anchors.length!==3||busy)return;const rev=fileEpoch,[o,r,u]=anchors;
@@ -4603,13 +4679,21 @@ board();panel();gallery()
    roster=Array.from({length:options()},(_,i)=>{
     const at=projection(i);
     if(at[0]<0||at[1]<0||at[0]>=imgCanvas.width||at[1]>=imgCanvas.height)return blank();
-    const best=scan(data,imgCanvas.width,imgCanvas.height,at,sx*.97,sy*.86,gallery);
+    let best=scan(data,imgCanvas.width,imgCanvas.height,at,sx*.97,sy*.86,gallery);
+    if(best.length&&best[0].score-best[1].score<.085){
+     const votes=new Map(),add=(result,weight)=>result.forEach((v,j)=>{let item=votes.get(v.b)||{b:v.b,score:0,n:0,top:0};item.n+=weight;item.score+=v.score*weight;item.top+=j===0?weight:0;votes.set(v.b,item);});
+     add(best,2);
+     for(const [dx,dy] of [[-.055,0],[.055,0],[0,-.055],[0,.055]]){
+      const res=scan(data,imgCanvas.width,imgCanvas.height,[at[0]+dx*sx,at[1]+dy*sy],sx*.97,sy*.86,gallery);add(res,1);
+     }
+     best=[...votes.values()].sort((a,b)=>(b.score/b.n+.055*b.top)-(a.score/a.n+.055*a.top)).slice(0,3).map(v=>({b:v.b,score:v.score/v.n,refined:true}));
+    }
     if(!best.length||best[0].score<.34)return blank();
-    const confident=best[0].score>=.56&&best[0].score-best[1].score>=.08;
-    return {...blank(),b:confident?best[0].b:'',guess:best.map(t=>t.b),confident,starUnknown:true};
+    const confident=!best[0].refined&&best[0].score>=.55&&best[0].score-best[1].score>=.075;
+    return {...blank(),b:best[0].b,guess:best.map(t=>t.b),confident,starUnknown:true};
    });
    const n=roster.filter(x=>x.confident).length;invalidate();selected=-1;render();
-   info(n?'Уверенных вариантов: '+n+'/'+roster.length+'. Проверь их и укажи Gifted перед заменами.':'Не нашёл уверенных совпадений. Проверь точки или выбери варианты под каждой сотой вручную.');
+   info('Предположения: '+roster.filter(x=>x.b).length+'/'+roster.length+' · уверенных: '+n+'. Проверь особенно соты с пунктиром, исправь ошибки и подтверди состав.');
   }catch{if(rev===fileEpoch)info('Не удалось распознать этот скрин. Можно ввести состав вручную.');}
   finally{if(rev===fileEpoch){busy=false;syncMarkers();}}
  };
@@ -4645,8 +4729,163 @@ board();panel();gallery()
    pathLabel:opts.goal==='blue'?'Гайд BSGH по синему':opts.goal==='red'?'Гайд по красному':'Каталог комбо',
    note:opts.goal==='blue'?'Не трогай поддержку Melody и Baby Love ради лишнего Buoyant.':opts.goal==='red'?'Сначала поддержи Focus и красные бусты, затем добирай Precise, Spicy и Vector.':opts.goal==='white'?'Сохраняй метки и Goo. Сложные PTR-связки не обязательны для перехода.':'Держи Focus и Rage. Сравни результат в одном и том же испытании.'};
  }
+ // Exact translation-only combo search. A swap carries the entire bee object (Gifted, mutation, beequip).
+ const swapGoals={red:'Красная пыльца',blue:'Синяя пыльца',white:'Белая пыльца',quest:'Квесты · Lobs / Inspire',mixed:'Смешанный улей',attack:'Урон'};
+ const preferred={red:[423,375,415,382,339,444,390,348,385,319,331,362,427,393,438],blue:[376,388,342,391,340,320,327,418,364,361,408,351,410,394,307,328,329,371,368,384,380,363,457,471,429],white:[377,318,420,304,402,383,421,355,381,321,330,431,481,487,488,494],attack:[374,399,425,426,301,323,326,349,310,311,365,403,324,330,419,401,329],quest:[312,387,476,505,471,358,400,332,304,325,461,411,413,363,302,343,433,334,385],mixed:[397,389,416,350,398,346,352,366,392,417,344,373,306,322,404,309,407,406,409,336,342,388,387]};
+ function swapWeight(x,goal){
+  const n=Number(x.id.slice(2)),p=preferred[goal]||[],k=p.indexOf(n),e=x.effect;
+  if(goal==='blue'&&n===423)return 0;
+  let v=k<0?0:50-k*1.25;
+  if(goal==='quest')return /lob|inspire|snowflake|bloom/i.test(e)?v+12:0;
+  if(goal==='attack')return v+(/attack|critical power|damage/i.test(e)?12:0);
+  const c={red:'Red',blue:'Blue',white:'White',mixed:'Mixed'}[goal];
+  if(x.groups.includes(c))v+=8;
+  if(goal!=='mixed'&&new RegExp('(?:\\+|×)[^\\n]{0,20}'+c+' Pollen','i').test(e))v+=22;
+  if(goal==='mixed'&&/pollen|convert|capacity|haste|focus/i.test(e))v+=6;
+  return v;
+ }
+ function swapSolutions(h,goal,budget,allowReplace=false,sacrifice=null){
+  const active0=C.filter(x=>x.paths.some(p=>fits(h,x,p))),activeIds=new Set(active0.map(x=>x.id)),activePaths=active0.map(x=>({x,p:x.paths.filter(p=>fits(h,x,p))}));
+  // Also keep already matched species-only patterns with unknown Gifted/mutations. Never claim these are active.
+  const speciesFits=(a,x,p)=>p.every((i,j)=>a[i]?.b===x.slots[j].bee);
+  const uncertain=C.filter(x=>!activeIds.has(x.id)&&x.paths.some(p=>speciesFits(h,x,p)&&p.some(i=>h[i]?.starUnknown||h[i]?.mutationUnknown))).map(x=>({x,p:x.paths.filter(p=>speciesFits(h,x,p))}));
+  const preserve=a=>activePaths.every(({x,p})=>p.some(path=>fits(a,x,path)))&&uncertain.every(({x,p})=>p.some(path=>speciesFits(a,x,path)));
+  const matches=(z,t,x)=>z?.b===t.bee&&(!t.gifted||z.g)&&(!x.mutation||z.m===x.mutation);
+  const rosterCount=counts(h),plans=[];
+  const candidates=C.map(x=>({x,w:swapWeight(x,goal)})).filter(({x,w})=>w>0&&!activeIds.has(x.id)).sort((a,b)=>b.w-a.w);
+  for(const {x,w} of candidates){
+   const missing={};for(const t of x.slots){const id=t.bee+'|'+(+t.gifted);missing[id]=(missing[id]||0)+1;}
+   // Count eligible bees by assigning strict Gifted requirements first.
+   let remains=h.filter(Boolean).slice(),absent=[];
+   for(const t of [...x.slots].sort((a,b)=>Number(b.gifted)-Number(a.gifted))){
+    const i=remains.findIndex(z=>matches(z,t,x));if(i<0)absent.push(t);else remains.splice(i,1);
+   }
+   if(absent.length>1||absent.length&&(!allowReplace||x.mutation||absent[0].gifted||['Mythic','Event'].includes(lookup[absent[0].bee]?.rarity)))continue;
+   // Optional conditional replacement is deliberately restricted to expendable, known non-gifted duplicates.
+   const replaceOptions=absent.length&&sacrifice!=null&&h[sacrifice]&&!['Event','Mythic'].includes(lookup[h[sacrifice].b].rarity)&&h[sacrifice].b!==absent[0].bee?[{i:sacrifice,from:h[sacrifice].b,to:absent[0].bee,explicit:true}]:absent.length?h.map((z,i)=>({z,i})).filter(({z})=>z&&!z.g&&!z.starUnknown&&!z.m&&!z.mutationUnknown&&z.q==null&&!z.equipUnknown&&rosterCount[z.b]>({Music:3,Baby:3,Carpenter:2,Hasty:2,Shocked:2,Looker:1,Commander:1,Rage:1}[z.b]||1)&&!['Mythic','Event'].includes(lookup[z.b].rarity)&&!x.slots.some(t=>t.bee===z.b)).map(({i,z})=>({i,from:z.b,to:absent[0].bee})).slice(0,8):[null];
+   let best=null,attempts=0;
+   const moveCost=steps=>steps.reduce((n,[a,b])=>n+Number(lookup[h[a]?.b]?.rarity==='Event')*10+Number(lookup[h[b]?.b]?.rarity==='Event')*10+Math.abs(a%5-b%5)+Math.abs(Math.floor(a/5)-Math.floor(b/5))*.3,0);
+   for(const rep of replaceOptions){
+    let start=h.slice();if(rep)start[rep.i]={b:rep.to,g:false,m:'',q:null};
+    const positions=x.paths.filter(p=>p.every(i=>i<options()&&start[i])).map(p=>({p,miss:p.filter((i,j)=>!matches(start[i],x.slots[j],x)).length})).filter(({miss})=>miss<=budget*2).sort((a,b)=>a.miss-b.miss);
+    for(const {p,miss} of positions){
+     if(attempts>3500)break;if(best&&Math.ceil(miss/2)>best.swaps.length)continue;
+     const target=new Map(p.map((i,j)=>[i,x.slots[j]]));
+     function solve(a,steps,limit){
+      if(++attempts>3500)return null;
+      const bad=p.filter(i=>!matches(a[i],target.get(i),x));
+      if(!bad.length)return preserve(a)?{after:a,swaps:steps}:null;
+      if(!limit||Math.ceil(bad.length/2)>limit)return null;
+      // Pick the least common unmatched bee; do not displace a correct target.
+      const i=bad.sort((i,j)=>h.filter(z=>matches(z,target.get(i),x)).length-h.filter(z=>matches(z,target.get(j),x)).length)[0];
+      const choices=a.map((z,j)=>({z,j})).filter(({z,j})=>j!==i&&z&&matches(z,target.get(i),x)&&(!target.has(j)||!matches(z,target.get(j),x))).sort((a1,b1)=>Number(target.has(b1.j)&&matches(a[i],target.get(b1.j),x))-Number(target.has(a1.j)&&matches(a[i],target.get(a1.j),x)));
+      for(const {j} of choices){const next=a.slice();[next[i],next[j]]=[next[j],next[i]];const found=solve(next,[...steps,[i,j]],limit-1);if(found)return found;}
+      return null;
+     }
+     for(let k=Math.ceil(miss/2);k<=Math.min(budget,best?.swaps.length??budget);k++){
+      const found=solve(start,[],k);if(found&&(!best||found.swaps.length<best.swaps.length||found.swaps.length===best.swaps.length&&moveCost(found.swaps)<moveCost(best.swaps))){
+       best={...found,x,p,rep,start,h:h.slice(),weight:w};break;
+      }
+     }
+     if(best?.swaps.length===0)break;
+    }
+   }
+   if(best&&fits(best.after,x,best.p))plans.push(best);
+  }
+  return {active:active0,uncertain:uncertain.length,plans:plans.sort((a,b)=>(b.weight-b.swaps.length*5-Number(!!b.rep)*28)-(a.weight-a.swaps.length*5-Number(!!a.rep)*28)).slice(0,5)};
+ }
+ function cellName(i){return '#'+(i+1)+' · '+(Math.floor(i/5)+1)+' ряд снизу, '+(i%5+1)+' колонка';}
+ const picCache=new Map();
+ function pic(name){
+  if(!picCache.has(name)){const img=new Image();img.src=lookup[name].png;picCache.set(name,img.decode().then(()=>img));}return picCache.get(name);
+ }
+ function hexPath(g,x,y,w,h){g.beginPath();for(let i=0;i<6;i++){let a=i*Math.PI/3,px=x+Math.cos(a)*w,py=y+Math.sin(a)*h; i?g.lineTo(px,py):g.moveTo(px,py);}g.closePath();}
+ async function drawDiagram(plan,step,output){
+  const imgs=Object.fromEntries(await Promise.all([...new Set(plan.h.concat(plan.after).filter(Boolean).map(z=>z.b))].map(async b=>[b,await pic(b)])));
+  const n=plan.swaps.length,rows=Math.ceil(options()/5),rowH=70,colW=74,boardH=rows*rowH+112;
+  const src=photo&&anchors.length===3&&plan.h.every((z,i)=>!z||projection(i));
+  const rect=src?(()=>{const ps=Array.from({length:options()},(_,i)=>projection(i)),xs=ps.map(p=>p[0]),ys=ps.map(p=>p[1]),padX=Math.hypot(anchors[1][0]-anchors[0][0],anchors[1][1]-anchors[0][1])/4*.87,padY=Math.abs(anchors[2][1]-anchors[0][1])/anchorRise()*.7;
+   const x=Math.max(0,Math.min(...xs)-padX),y=Math.max(0,Math.min(...ys)-padY);return {x,y,w:Math.min(imgCanvas.width,Math.max(...xs)+padX)-x,h:Math.min(imgCanvas.height,Math.max(...ys)+padY)-y};})():null;
+  const width=880,height=Math.max(boardH+120,rect?Math.round(410*rect.h/rect.w)+120:0,420);output.width=width;output.height=height;const g=output.getContext('2d');g.fillStyle='#0c2426';g.fillRect(0,0,width,height);
+  g.fillStyle='#ffd17e';g.font='bold 23px sans-serif';g.fillText(plan.x.name+' · '+plan.x.id,20,33);
+  g.fillStyle='#d5eeea';g.font='bold 15px sans-serif';g.fillText(src?'ТВОЙ СКРИН · номера сот':'ДО ШАГА',20,63);g.fillText('ПОСЛЕ ВСЕХ ШАГОВ',460,63);
+  const point=(i,offset)=>{const [x,y]=xy(i);return [offset+53+x*colW,119+(rows-1)*rowH+rowH*.5-y*rowH/2];};
+  const paintCell=(z,i,offset,hi)=>{
+   const [x,y]=point(i,offset);hexPath(g,x,y,43,38);g.fillStyle=z?'#e6a824':'#193a3c';g.fill();hexPath(g,x,y,36,31);g.fillStyle=z?lookup[z.b].fill:'#102c2d';g.fill();
+   if(z){
+    const img=imgs[z.b];g.save();hexPath(g,x,y,35,30);g.clip();
+    if(lookup[z.b].tint){const cc=document.createElement('canvas');cc.width=cc.height=58;const cg=cc.getContext('2d');cg.drawImage(img,0,0,58,58);cg.globalCompositeOperation='source-in';cg.fillStyle={dark:'#252a28',red:'#f45639',blue:'#3388cc'}[lookup[z.b].tint]||'#222';cg.fillRect(0,0,58,58);g.drawImage(cc,x-29,y-29);}
+    else g.drawImage(img,x-29,y-29,58,58);g.restore();
+    if(z.g){g.fillStyle='#ffdd53';g.strokeStyle='#594616';g.font='bold 15px sans-serif';g.strokeText('★',x+20,y-12);g.fillText('★',x+20,y-12);}
+   }
+   if(hi){hexPath(g,x,y,42,37);g.lineWidth=4;g.strokeStyle=hi;g.stroke();}
+   g.fillStyle='#102c2d';g.fillRect(x-14,y+16,29,17);g.fillStyle='#fff';g.font='bold 12px sans-serif';g.textAlign='center';g.fillText('#'+(i+1),x,y+29);g.textAlign='left';
+  };
+  const replacement=!!plan.rep&&step===0,swapIndex=step-Number(!!plan.rep),last=swapIndex>=n,selected=last||replacement?null:plan.swaps[swapIndex],prior=plan.start.slice();
+  for(let k=0;k<Math.min(swapIndex,n);k++){let [a,b]=plan.swaps[k];[prior[a],prior[b]]=[prior[b],prior[a]];}
+  let leftPoint;
+  if(rect){
+   const scale=Math.min(410/rect.w,(height-115)/rect.h),x=20+(410-rect.w*scale)/2,y=76;
+   g.drawImage(imgCanvas,rect.x,rect.y,rect.w,rect.h,x,y,rect.w*scale,rect.h*scale);
+   leftPoint=i=>{const [px,py]=projection(i);return [x+(px-rect.x)*scale,y+(py-rect.y)*scale]};
+  }else{
+   for(let i=0;i<options();i++)paintCell(last||replacement?plan.h[i]:prior[i],i,0,null);
+   leftPoint=i=>point(i,0);
+  }
+  for(let i=0;i<options();i++)paintCell(plan.after[i],i,440,plan.p.includes(i)?'#6ef3c9':null);
+  const mark=(i,color,label)=>{const [x,y]=leftPoint(i);let rad=rect?Math.min(33,410/rect.w*Math.abs(anchors[1][0]-anchors[0][0])/4*.40):30;
+   g.beginPath();g.arc(x,y,rad,0,Math.PI*2);g.strokeStyle='#112626';g.lineWidth=7;g.stroke();g.strokeStyle=color;g.lineWidth=4;g.stroke();g.fillStyle=color;g.fillRect(x-22,y-rad-19,44,20);g.fillStyle='#0b2021';g.font='bold 13px sans-serif';g.textAlign='center';g.fillText(label,x,y-rad-4);g.textAlign='left';
+  };
+  if(replacement){mark(plan.rep.i,'#ffb65d','#'+(plan.rep.i+1));}else if(selected){const [a,b]=selected;mark(a,'#ffb65d','#'+(a+1));mark(b,'#69f6d4','#'+(b+1));const [ax,ay]=leftPoint(a),[bx,by]=leftPoint(b);
+   g.beginPath();g.moveTo(ax,ay);g.lineTo(bx,by);g.strokeStyle='#14282b';g.lineWidth=8;g.stroke();g.strokeStyle='#fff1a7';g.lineWidth=4;g.stroke();
+   const angle=Math.atan2(by-ay,bx-ax);for(const [x,y,a] of [[ax,ay,angle+Math.PI],[bx,by,angle]]){g.beginPath();g.moveTo(x,y);g.lineTo(x-12*Math.cos(a-.52),y-12*Math.sin(a-.52));g.lineTo(x-12*Math.cos(a+.52),y-12*Math.sin(a+.52));g.closePath();g.fillStyle='#fff1a7';g.fill();}
+  }else for(const i of plan.p)mark(i,'#69f6d4','#'+(i+1));
+  g.fillStyle='#d5eeea';g.font='bold 15px sans-serif';let text=replacement?'Замена: '+plan.rep.from+' #'+(plan.rep.i+1)+' → '+plan.rep.to:selected?'Свап '+(swapIndex+1)+'/'+n+': '+prior[selected[0]].b+' #'+(selected[0]+1)+' ↔ '+prior[selected[1]].b+' #'+(selected[1]+1):'Бирюзовый контур — готовая схема комбо';
+  g.fillText(text,20,height-18);
+ }
+ let chosenSwap=null,swapStep=0,drawEpoch=0;
+ function clearSwap(){chosenSwap=null;el('SwapResults').replaceChildren();el('SwapResults').hidden=true;++drawEpoch;}
+ function showSwapPlan(plan,container){
+  chosenSwap=plan;swapStep=0;container.replaceChildren();const h=document.createElement('h3');h.textContent=plan.x.name+' · '+plan.x.id;container.append(h);
+  const effect=document.createElement('p');effect.textContent=plan.x.effect;container.append(effect);
+  if(plan.rep){addText(container,'p','Условно: сначала заменить '+plan.rep.from+' на '+plan.rep.to+' в '+cellName(plan.rep.i)+'. Проверь потерю Beequip, Gifted и полезных бонусов. Не гарантируется результат Royal Jelly.');}
+  const steps=document.createElement('ol');container.append(steps);const prev=plan.start.slice();
+  for(const [a,b] of plan.swaps){addText(steps,'li','Поменяй '+prev[a].b+' ('+cellName(a)+') ↔ '+prev[b].b+' ('+cellName(b)+').');[prev[a],prev[b]]=[prev[b],prev[a]];}
+  if(!plan.swaps.length)addText(container,'p','После условной замены дополнительные свапы не нужны.');
+  const buttons=document.createElement('div');buttons.className='ahActions sxSteps';container.append(buttons);
+  const canvas=document.createElement('canvas');canvas.className='sxDiagram';canvas.setAttribute('aria-label','Скриншот с отмеченными сотами и итоговая схема');container.append(canvas);
+  const download=document.createElement('button');download.type='button';download.textContent='Скачать схему PNG';container.append(download);
+  const go=async k=>{swapStep=k;const epoch=++drawEpoch;buttons.querySelectorAll('button').forEach((b,j)=>b.setAttribute('aria-pressed',String(j===k)));download.disabled=true;const temp=document.createElement('canvas');try{await drawDiagram(plan,k,temp);if(epoch!==drawEpoch)return;canvas.width=temp.width;canvas.height=temp.height;canvas.getContext('2d').drawImage(temp,0,0);download.disabled=false;}catch{if(epoch===drawEpoch)addText(container,'p','Не удалось построить картинку, но список шагов выше остаётся доступен.');}};
+  for(let k=0;k<=plan.swaps.length+Number(!!plan.rep);k++){const b=addText(buttons,'button',plan.rep&&k===0?'Замена':k<plan.swaps.length+Number(!!plan.rep)?'Свап '+(k+1-Number(!!plan.rep)):'Готовый улей');b.type='button';b.onclick=()=>go(k);}
+  download.onclick=()=>canvas.toBlob(blob=>{if(!blob)return;const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=plan.x.id+'-step-'+(swapStep+1)+'.png';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);},'image/png');
+  go(0);
+ }
+ function runSwap(){
+  clearSwap();
+  if(!roster.length||roster.length!==options()||roster.some(x=>!x.verified)){info('Сначала проверь все соты. Можно исправить догадки или подтвердить весь проверенный состав.');el('Review').scrollIntoView({block:'start'});return;}
+  const h=currentHive(),goal=el('SwapGoal').value,budget=Number(el('SwapBudget').value);
+  if(!h.some(Boolean)){info('В улье нет подтверждённых пчёл.');return;}
+  const seen=new Set();for(const z of h)if(z&&lookup[z.b].rarity==='Event'){if(seen.has(z.b)){info('В распознавании повторилась Event Bee '+z.b+'. Исправь состав.');return;}seen.add(z.b);}
+  const out=el('SwapResults');out.hidden=false;addText(out,'p','Проверяю точные схемы каталога…');
+  const epoch=++drawEpoch;
+  setTimeout(()=>{
+   if(epoch!==drawEpoch)return;
+   const sacrifice=el('Sacrifice').value===''?null:Number(el('Sacrifice').value);const result=swapSolutions(h,goal,budget,el('SwapReplace').checked,sacrifice);out.replaceChildren();
+   addText(out,'h3','Рекомендации · '+swapGoals[goal]);
+   addText(out,'p','Найдено исходных подтверждённых схем: '+result.active.length+(result.uncertain?' · ещё '+result.uncertain+' возможных без проверки Gifted/мутаций':'')+'. Все предложенные варианты сохраняют эти совпадения. Каждая карточка — отдельный вариант от текущего улья. Фото слева всегда исходное; выполняй шаги по порядку.');
+   if(!result.plans.length){addText(out,'p','Не нашёл новых подходящих комбо в пределах выбранного числа свапов. Проверь Gifted, выбери другую цель или увеличь бюджет. Не нужно ломать хороший улей ради слабой связки.');return;}
+   const list=document.createElement('div');list.className='sxPlanList';out.append(list);const detail=document.createElement('div');detail.className='sxDetail';out.append(detail);
+   result.plans.forEach((v,i)=>{const b=document.createElement('button');b.type='button';b.className='sxPlan';b.append(document.createElement('span'));b.firstChild.textContent=v.x.name+' · '+v.x.id;addText(b,'small',v.swaps.length+' свап(а)'+(v.rep?' + 1 замена':' · состав без изменений'));addText(b,'small',v.x.effect.replace(/\n/g,' · '));b.onclick=()=>{list.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));showSwapPlan(v,detail);};list.append(b);if(i===0)b.click();});
+   addText(out,'small','Проверено по геометрии каталога. Доступность комбо в твоей версии игры проверь в Hive Combos. Не учитываем неподтверждённые мутации и не меняем сохранённый улей.');
+   out.scrollIntoView({block:'start'});
+  },30);
+ }
+ el('SwapRun').onclick=runSwap;
+ $('ahQuickJump').onclick=e=>{e.preventDefault();$('ahStep1').scrollIntoView({block:'start'});el('PasteZone').focus({preventScroll:true});};
+ for(const n of ['SwapGoal','SwapBudget','SwapReplace','Sacrifice'])el(n).addEventListener('change',clearSwap);el('SwapReplace').addEventListener('change',()=>{el('SacrificeLabel').hidden=!el('SwapReplace').checked;});
+
  function closestSwap(h,target,goal){
-  const active0=detected(h),ids=new Set(active0.map(x=>x.id)),targets=new Set(guides[target.id][2]);
+  const active0=C.filter(x=>x.paths.some(p=>fits(h,x,p))),ids=new Set(active0.map(x=>x.id)),targets=new Set(guides[target.id][2]);
   const tag={blue:'Blue',red:'Red',white:'White',mixed:'Mixed',attack:'Red'}[goal];
   const items=C.filter(x=>!ids.has(x.id)&&(targets.has(+x.id.slice(2))||x.groups.includes(tag)))
     .sort((a,b)=>+targets.has(+b.id.slice(2))-+targets.has(+a.id.slice(2)));
@@ -4667,7 +4906,7 @@ board();panel();gallery()
  function safePlan(opts){
   const h=currentHive(),live=counts(h),target=compareTarget(opts);
   const verified=roster.filter(x=>x.verified).length;
-  const protect=new Set(opts.ptr?detected(h).flatMap(x=>x.paths.filter(p=>fits(h,x,p)).flat()):[]);
+  const protect=new Set(opts.ptr?C.filter(x=>x.paths.some(p=>fits(h,x,p))).flatMap(x=>x.paths.filter(p=>fits(h,x,p)).flat()):[]);
   const swap=opts.ptr&&verified===opts.slots?closestSwap(h,target,opts.goal):null;
   // Preserve all Gifted, Events, Mythics, mutated/equipped bees, core tokens and the last of every species.
   const core={Music:2,Looker:1,Commander:1,Baby:1,Hasty:1,Shocked:1,Rage:1,Carpenter:1};
@@ -4684,7 +4923,7 @@ board();panel();gallery()
    proposed.push({i:from,from:h[from].b,to});live[h[from].b]--;live[to]=(live[to]||0)+1;
   }
   const someday=Object.entries(target.desired).filter(([b,n])=>lookup[b].rarity==='Mythic'&&n>(live[b]||0)).slice(0,3).map(([b,n])=>b+': '+(live[b]||0)+' → '+n);
-  return {target,swap,proposed,someday,verified,protect:protect.size,bees:h.filter(Boolean).length,active:opts.ptr?detected(h).length:0};
+  return {target,swap,proposed,someday,verified,protect:protect.size,bees:h.filter(Boolean).length,active:opts.ptr?C.filter(x=>x.paths.some(p=>fits(h,x,p))).length:0};
  }
  const tipFor={
   none:'Проверь результат до и после в одном поле без буста. Меняй по одной пчеле, а не весь улей сразу.',
@@ -4698,7 +4937,7 @@ board();panel();gallery()
  function linkTo(parent,url,label){const a=addText(parent,'a',label);a.href=url;return a;}
  function display(opts){
   const plan=safePlan(opts),out=el('Result');out.replaceChildren();out.hidden=false;
-  addText(out,'h2','3 · План для твоего улья');
+  addText(out,'h2','4 · План для твоего улья');
   addText(out,'p',plan.target.label+' · '+plan.verified+'/'+opts.slots+' сот проверено · '+opts.mythics+' мификов'+(opts.ptr?' · '+plan.active+' найденных PTR-комбо':''));
   addText(out,'p',plan.target.note);
   const points=out.appendChild(document.createElement('ol'));
