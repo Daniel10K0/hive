@@ -2207,7 +2207,7 @@ header nav .end{display:inline-flex}
    </div>
   </details>
   <div class="suLabel">На сайте</div>
-   <article><time datetime="2026-12-25">25 декабря</time><div><a href="#auto-helper">Распознавание улья</a>: коррекция перспективы, две независимые проверки лица, отдельная проверка деталей Event Bee и увеличенная спорная сота. Скрин остаётся в браузере.</div></article>
+   <article><time datetime="2026-12-25">25 декабря</time><div><a href="#auto-helper">Распознавание улья</a>: коррекция перспективы, две независимые проверки лица, отдельная проверка Event Bee, маска очков и сравнение видимых краёв пчелы с другими сотами. Спорные соты можно увеличить. Скрин остаётся в браузере.</div></article>
    <article><time datetime="2026-12-25">25 декабря</time><div><a href="#beesmas-guide">Гайд Beesmas</a>: релиз, пороги 5/25/50, лёгкие открытия, аномалии и лобы. <a href="#quests-beesmas26">Обновили квесты</a> и подсказки по скрину.</div></article>
   <article><time datetime="2026-12-25">25 декабря</time><div><a href="#quests-gifts">Подарки Beesmas</a>: очередь по цветам улья, орнаменты, награды и отметки полученного. Данные 2025, 2026 ждут подтверждения.</div></article>
   <article><time datetime="2026-12-25">25 декабря</time><div><a href="#quests-screenshot">Помощник по квестам</a>: конкретные подсказки для снежинок, Lobs, Inspire и новых целей Beesmas. <a href="#library-resources">Добыча материалов</a>: сезонные предметы и PTR отдельно.</div></article>
@@ -4562,7 +4562,7 @@ board();panel();gallery()
  function showEditor(){
   const x=roster[selected];el('Editor').hidden=!x;if(!x)return;
   el('CellTitle').textContent='Сота '+(selected+1)+' · ряд '+rowNum(selected)+' снизу, колонка '+columnNum(selected);
-  el('Bee').value=x.b||'';el('Gift').checked=x.g;el('Mut').value=x.m||'';el('CellHint').textContent=x.verified?'Уже подтверждена':x.confident?'Две проверки согласны, но сверь со скрином.':x.visible!=null&&x.visible<.72?'Часть соты обрезана; проверь вручную.':'Неуверенное распознавание — проверь перед свапом.';paintCellCrop(selected);
+  el('Bee').value=x.b||'';el('Gift').checked=x.g;el('Mut').value=x.m||'';el('CellHint').textContent=x.verified?'Уже подтверждена':x.confident?'Две проверки согласны, но сверь со скрином.':x.visor?'Лицо закрыто аксессуаром. Сравнил видимые края с другими сотами; проверь догадку.':x.visible!=null&&x.visible<.72?'Часть соты обрезана; проверь вручную.':'Неуверенное распознавание — проверь перед свапом.';paintCellCrop(selected);
   el('Candidates').innerHTML='';for(const name of x.guess){
    const b=document.createElement('button');b.type='button';b.innerHTML=icon(name);b.append(document.createTextNode(name));
    b.onclick=()=>{el('Bee').value=name;el('Gift').focus()};el('Candidates').append(b);
@@ -4927,7 +4927,16 @@ board();panel();gallery()
   }
   const probs=neuralScore(data,w,h,i);
   items.forEach((v,j)=>{v.template=v.score;v.neural=probs[j];v.score+=.20*Math.sqrt(Math.max(0,probs[j]));});
-  items.sort((a,b)=>b.score-a.score);const top=lookup[items[0].b],cover=corePixels&&strangeBlue/corePixels>.075&&top.tint!=='blue'&&!['Mythic','Legendary'].includes(top.rarity);return {items,feature,visible:visible/N,adjusted:!!cover};
+  items.sort((a,b)=>b.score-a.score);const top=lookup[items[0].b],cover=corePixels&&strangeBlue/corePixels>.075&&top.tint!=='blue'&&!['Mythic','Legendary'].includes(top.rarity);// Deep blue rim below a red lens is a likely accessory, not the bee's natural light violet face.
+  const rim=[],lens=[];for(let j=0;j<N;j++){
+   const {x,y}=maskLayout[j],[r,g,b]=samples[j];
+   if(Math.abs(x)>=.32||Math.abs(y)>=.23)continue;
+   if(b>r+28&&b>g+15&&b<220&&g<175)rim.push({x,y});
+   if(r>g+30&&r>b+25)lens.push({x,y});
+  }
+  const avgY=a=>a.reduce((n,p)=>n+p.y,0)/Math.max(1,a.length);
+  const visor=rim.length>=12&&lens.length>=12&&avgY(rim)-avgY(lens)>.095&&Math.max(...rim.map(p=>p.x))-Math.min(...rim.map(p=>p.x))>.14;
+  return {items,feature,visible:visible/N,adjusted:!!cover||visor,visor,samples:visor?samples:null,peerSamples:samples};
  }
  // High-resolution event-face detail. Grayscale shades and a top/center comparison recover
  // whiskers, forehead stripes and pixel-grid eyes that can disappear in small general samples.
@@ -4993,6 +5002,33 @@ board();panel();gallery()
    }
    if(peers.size){for(const v of sc.items){const a=peers.get(v.b);if(a)v.score+=.10*Math.max(0,(Math.max(...a)-.60)/.4)*(a.length>=2?1:.65);}sc.items.sort((a,b)=>b.score-a.score);if(sc.items[0].b!==initial[i].b)sc.adjusted=true;}
   }
+  // Compare only the surviving edges of a face covered by an accessory, rather than learning its glasses.
+  // Two independently strong examples of the same bee must agree; without such evidence, request review.
+  const safePeer=scans.map((sc,i)=>!sc.adjusted&&sc.visible>.83&&margin[i]>.12&&initial[i].score>.55&&initial[i].neural>=.40&&lookup[initial[i].b].rarity!=='Event');
+  const edge=(x,y)=>(Math.abs(x)>.31||y<-.24||y>.22)&&Math.abs(x)<.41&&Math.abs(y)<.35;
+  const chroma=(p,q)=>(Math.abs((p[0]-p[1])-(q[0]-q[1]))/100+Math.abs((p[2]-p[1])-(q[2]-q[1]))/100+Math.abs((p[0]-p[2])-(q[0]-q[2]))/100+Math.abs((p[0]+p[1]+p[2])-(q[0]+q[1]+q[2]))/450)/4;
+  for(let i=0;i<scans.length;i++){
+   const sc=scans[i];if(!sc.visor||sc.visible<.80)continue;
+   const byType=new Map();
+   for(let j=0;j<scans.length;j++){
+    if(i===j||!safePeer[j])continue;
+    let dist=0,n=0;
+    for(let k=0;k<maskLayout.length;k++){
+     const {x,y}=maskLayout[k],a=sc.samples[k],b=scans[j].peerSamples[k];
+     if(!edge(x,y)||waxGold(...a)||waxGold(...b))continue;
+     dist+=chroma(a,b);n++;
+    }
+    if(n<30)continue;
+    const type=initial[j].b,arr=byType.get(type)||[];arr.push(dist/n);byType.set(type,arr);
+   }
+   const ranked=[...byType].map(([b,v])=>({b,d:v.sort((a,b)=>a-b)})).sort((a,b)=>a.d[0]-b.d[0]);
+   const a=ranked[0],other=ranked[1];
+   // Require two visual matches and a meaningful margin against the best alternative, not a population prior.
+   if(a&&other&&a.d.length>=2&&a.d[1]<.36&&other.d[0]-(a.d[0]+a.d[1])/2>.035){
+    const candidate=sc.items.find(v=>v.b===a.b);
+    if(candidate){candidate.score=Math.max(candidate.score,sc.items[0].score+.015);sc.items.sort((a,b)=>b.score-a.score);sc.adjusted=true;}
+   }
+  }
   // An Event bee is unique. If two guesses conflict, keep the cell with stronger relative image evidence.
   for(let pass=0;pass<B.length;pass++){
    const groups=new Map();
@@ -5010,7 +5046,7 @@ board();panel();gallery()
    // Treat agreement/margin as a review cue, not a measured probability.
    const confident=!sc.adjusted&&sc.visible>.83&&a.score>.55&&(a.score-b.score)>.10&&neuralTop.b===a.b;
    const guessed=sc.visible>.46&&a.score>.36;
-   return {...blank(),b:guessed?a.b:'',guess:sc.items.slice(0,5).map(x=>x.b),confident,starUnknown:true,visible:sc.visible,adjusted:sc.adjusted};
+   return {...blank(),b:guessed?a.b:'',guess:sc.items.slice(0,5).map(x=>x.b),confident,starUnknown:true,visible:sc.visible,adjusted:sc.adjusted,visor:sc.visor};
   });
  }
  function paintCellCrop(i){
