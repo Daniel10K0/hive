@@ -2207,7 +2207,7 @@ header nav .end{display:inline-flex}
    </div>
   </details>
   <div class="suLabel">На сайте</div>
-   <article><time datetime="2026-12-25">25 декабря</time><div><a href="#auto-helper">Распознавание улья</a>: коррекция перспективы, две независимые проверки лица, отдельная проверка Event Bee, маска очков и сравнение видимых краёв пчелы с другими сотами. Спорные соты можно увеличить. Скрин остаётся в браузере.</div></article>
+   <article><time datetime="2026-12-25">25 декабря</time><div><a href="#auto-helper">Распознавание улья</a>: коррекция перспективы, две независимые проверки лица, отдельная проверка Event Bee, маска очков и сравнение видимых краёв пчелы с другими сотами. Поиск показывает все достижимые комбо, включая варианты с проверкой Gifted и мутаций. Спорные соты можно увеличить. Скрин остаётся в браузере.</div></article>
    <article><time datetime="2026-12-25">25 декабря</time><div><a href="#beesmas-guide">Гайд Beesmas</a>: релиз, пороги 5/25/50, лёгкие открытия, аномалии и лобы. <a href="#quests-beesmas26">Обновили квесты</a> и подсказки по скрину.</div></article>
   <article><time datetime="2026-12-25">25 декабря</time><div><a href="#quests-gifts">Подарки Beesmas</a>: очередь по цветам улья, орнаменты, награды и отметки полученного. Данные 2025, 2026 ждут подтверждения.</div></article>
   <article><time datetime="2026-12-25">25 декабря</time><div><a href="#quests-screenshot">Помощник по квестам</a>: конкретные подсказки для снежинок, Lobs, Inspire и новых целей Beesmas. <a href="#library-resources">Добыча материалов</a>: сезонные предметы и PTR отдельно.</div></article>
@@ -2319,12 +2319,12 @@ header nav .end{display:inline-flex}
   </div>
  </section>
  <section class="ahBox sxBox" id="ahSwapBox" aria-labelledby="ahSwapTitle"><h2 id="ahSwapTitle">2 · Комбо и свапы по скрину</h2>
- <p>Подбери комбо без перестройки улья. Получишь исходный скрин с отмеченными сотами, шаги и итоговую схему.</p>
- <div class="ahInputs"><label>Цель<select id="ahSwapGoal"><option value="red">Красная пыльца</option><option value="blue">Синяя пыльца</option><option value="white">Белая пыльца</option><option value="quest">Квесты · Lobs / Inspire</option><option value="mixed">Смешанный</option><option value="attack">Урон</option></select></label>
- <label>Максимум Slot Swapper<select id="ahSwapBudget"><option value="1">1 свап</option><option value="2" selected>2 свапа</option><option value="3">3 свапа</option></select></label>
+ <p>Все комбо из твоих пчёл: сортировка по цели, число свапов, шаги и итоговая схема. Состав не меняется.</p>
+ <div class="ahInputs"><label>Сначала показать<select id="ahSwapGoal"><option value="red">Красная пыльца</option><option value="blue">Синяя пыльца</option><option value="white">Белая пыльца</option><option value="quest">Квесты · Lobs / Inspire</option><option value="mixed">Смешанный</option><option value="attack">Урон</option></select></label>
+ <label>Фильтр по Slot Swapper<select id="ahSwapBudget"><option value="0" selected>Все варианты</option><option value="1">До 1 свапа</option><option value="2">До 2 свапов</option><option value="3">До 3 свапов</option><option value="4">До 4 свапов</option><option value="5">До 5 свапов</option><option value="6">До 6 свапов</option></select></label>
  <label class="ahWide ahCheck"><input id="ahSwapReplace" type="checkbox"> Допустить одну условную замену пчелы</label>
  <label id="ahSacrificeLabel" class="ahWide" hidden>Какую соту готов заменить?<select id="ahSacrifice"><option value="">Не выбрана · только безопасные дубликаты</option></select><small>Выбери только если готов потерять её Gifted, мутацию или уникальный бонус. Event и Mythic защищены.</small></label></div>
- <div class="ahActions"><button id="ahSwapRun" type="button" class="primary">Найти перестановки и показать схему</button></div><div id="ahSwapResults" hidden aria-live="polite"></div></section>
+ <div class="ahActions"><button id="ahSwapRun" type="button" class="primary">Найти все доступные комбо</button></div><div id="ahSwapResults" hidden aria-live="polite"></div></section>
  <section class="ahBox" aria-labelledby="ahStep2"><h2 id="ahStep2">3 · Расскажи, как играешь</h2>
   <form id="ahForm"><div class="ahInputs">
    <label>Куда хочешь двигаться?<select id="ahGoal"><option value="mixed">Смешанный / делаю квесты</option><option value="blue">Синий / фарм</option><option value="red">Красный / бусты и атака</option><option value="white">Белый / Goo и активные бусты</option><option value="attack">Урон / испытания</option></select></label>
@@ -5127,53 +5127,94 @@ board();panel();gallery()
  }
  function swapSolutions(h,goal,budget,allowReplace=false,sacrifice=null){
   const geometry=geometricCombos(h),active0=displayComboSet(h,[],[],geometry).map(z=>z.x),activeIds=new Set(active0.map(x=>x.id));
-  // Also keep already matched species-only patterns with unknown Gifted/mutations. Never claim these are active.
-  const speciesFits=(a,x,p)=>p.every((i,j)=>a[i]?.b===x.slots[j].bee);
-  const uncertain=C.filter(x=>!activeIds.has(x.id)&&x.paths.some(p=>speciesFits(h,x,p)&&p.some(i=>h[i]?.starUnknown||h[i]?.mutationUnknown))).map(x=>({x,p:x.paths.filter(p=>speciesFits(h,x,p))}));
-  const preserve=(a,x,p)=>uncertain.every(({x,p})=>p.some(path=>speciesFits(a,x,path)))&&!!disjointCombos(a,active0,[],[{x,p}],geometricCombos(a,[...active0,x]));
-  const matches=(z,t,x)=>z?.b===t.bee&&(!t.gifted||z.g)&&(!x.mutation||z.m===x.mutation);
   const rosterCount=counts(h),plans=[];
-  const candidates=C.map(x=>({x,w:swapWeight(x,goal)})).filter(({x,w})=>w>0&&!activeIds.has(x.id)).sort((a,b)=>b.w-a.w);
-  for(const {x,w} of candidates){
-   const missing={};for(const t of x.slots){const id=t.bee+'|'+(+t.gifted);missing[id]=(missing[id]||0)+1;}
-   // Count eligible bees by assigning strict Gifted requirements first.
-   let remains=h.filter(Boolean).slice(),absent=[];
-   for(const t of [...x.slots].sort((a,b)=>Number(b.gifted)-Number(a.gifted))){
-    const i=remains.findIndex(z=>matches(z,t,x));if(i<0)absent.push(t);else remains.splice(i,1);
-   }
-   if(absent.length>1||absent.length&&(!allowReplace||x.mutation||absent[0].gifted||['Mythic','Event'].includes(lookup[absent[0].bee]?.rarity)))continue;
-   // Optional conditional replacement is deliberately restricted to expendable, known non-gifted duplicates.
-   const replaceOptions=absent.length&&sacrifice!=null&&h[sacrifice]&&!['Event','Mythic'].includes(lookup[h[sacrifice].b].rarity)&&h[sacrifice].b!==absent[0].bee?[{i:sacrifice,from:h[sacrifice].b,to:absent[0].bee,explicit:true}]:absent.length?h.map((z,i)=>({z,i})).filter(({z})=>z&&!z.g&&!z.starUnknown&&!z.m&&!z.mutationUnknown&&z.q==null&&!z.equipUnknown&&rosterCount[z.b]>({Music:3,Baby:3,Carpenter:2,Hasty:2,Shocked:2,Looker:1,Commander:1,Rage:1}[z.b]||1)&&!['Mythic','Event'].includes(lookup[z.b].rarity)&&!x.slots.some(t=>t.bee===z.b)).map(({i,z})=>({i,from:z.b,to:absent[0].bee})).slice(0,8):[null];
-   let best=null,attempts=0;
-   const moveCost=steps=>steps.reduce((n,[a,b])=>n+Number(lookup[h[a]?.b]?.rarity==='Event')*10+Number(lookup[h[b]?.b]?.rarity==='Event')*10+Math.abs(a%5-b%5)+Math.abs(Math.floor(a/5)-Math.floor(b/5))*.3,0);
-   for(const rep of replaceOptions){
-    let start=h.slice();if(rep)start[rep.i]={b:rep.to,g:false,m:'',q:null};
-    const positions=x.paths.filter(p=>p.every(i=>i<options()&&start[i])).map(p=>({p,miss:p.filter((i,j)=>!matches(start[i],x.slots[j],x)).length})).filter(({miss})=>miss<=budget*2).sort((a,b)=>a.miss-b.miss);
-    for(const {p,miss} of positions){
-     if(attempts>3500)break;if(best&&Math.ceil(miss/2)>best.swaps.length)continue;
-     const target=new Map(p.map((i,j)=>[i,x.slots[j]]));
-     function solve(a,steps,limit){
-      if(++attempts>3500)return null;
-      const bad=p.filter(i=>!matches(a[i],target.get(i),x));
-      if(!bad.length)return preserve(a,x,p)?{after:a,swaps:steps}:null;
-      if(!limit||Math.ceil(bad.length/2)>limit)return null;
-      // Pick the least common unmatched bee; do not displace a correct target.
-      const i=bad.sort((i,j)=>h.filter(z=>matches(z,target.get(i),x)).length-h.filter(z=>matches(z,target.get(j),x)).length)[0];
-      const choices=a.map((z,j)=>({z,j})).filter(({z,j})=>j!==i&&z&&matches(z,target.get(i),x)&&(!target.has(j)||!matches(z,target.get(j),x))).sort((a1,b1)=>Number(target.has(b1.j)&&matches(a[i],target.get(b1.j),x))-Number(target.has(a1.j)&&matches(a[i],target.get(a1.j),x)));
-      for(const {j} of choices){const next=a.slice();[next[i],next[j]]=[next[j],next[i]];const found=solve(next,[...steps,[i,j]],limit-1);if(found)return found;}
-      return null;
+  const match=(z,t,x,possible=false)=>!!z&&z.b===t.bee&&(!t.gifted||z.g||possible&&z.starUnknown)&&(!x.mutation||z.m===x.mutation||possible&&z.mutationUnknown);
+  const unknown=(z,t,x)=>[...(t.gifted&&!z.g?['Gifted']:[]),...(x.mutation&&z.m!==x.mutation?['мутация '+x.mutation]:[])];
+  const distance=(a,b)=>Math.abs(a%5-b%5)+.3*Math.abs(Math.floor(a/5)-Math.floor(b/5));
+  // An assignment maps each required destination to a distinct original bee.
+  // Enumerate all inside-pattern sources; outside sources only start chains, so their identity cannot
+  // change the number of transpositions. Strict requirements are assigned first (nested eligibility).
+  function search(x,start,possible,rep=null){
+   const slots=x.slots,n=slots.length;
+   const sources=slots.map(t=>start.map((z,i)=>match(z,t,x,possible)?i:-1).filter(i=>i>=0));
+   if(sources.some(a=>!a.length))return null;
+   // Early exact inventory check: most of the catalogue lacks at least one species or a required trait.
+   const allUsed=new Set(),order=Array.from({length:n},(_,i)=>i).sort((a,b)=>Number(slots[b].gifted)-Number(slots[a].gifted)||sources[a].length-sources[b].length);
+   for(const j of order){const a=sources[j].find(i=>!allUsed.has(i));if(a===undefined)return null;allUsed.add(a);}
+   const positions=x.paths.filter(p=>p.every(i=>i<options()&&start[i])).map(p=>({p,miss:p.filter((i,j)=>!match(start[i],slots[j],x,possible)).length})).sort((a,b)=>a.miss-b.miss);
+   let best=null;
+   for(const {p,miss} of positions){
+    const lower=Math.ceil(miss/2);
+    if(best&&lower>best.swaps.length)continue;
+    const inside=new Set(p),insideSources=sources.map(a=>a.filter(i=>inside.has(i))),outsideSources=sources.map(a=>a.filter(i=>!inside.has(i)));
+    const assignment=Array(n).fill(-1),used=new Set();
+    function finish(){
+     const selected=assignment.slice(),extUsed=new Set();
+     // Outside assignments cannot form cycles; choose a legal distinct donor, strict Gifted first.
+     for(const j of order)if(selected[j]===-1){
+      const pool=outsideSources[j].filter(i=>!extUsed.has(i)).sort((a,b)=>unknown(start[a],slots[j],x).length-unknown(start[b],slots[j],x).length||distance(a,p[j])-distance(b,p[j])||a-b);
+      if(!pool.length)return;
+      selected[j]=pool[0];extUsed.add(pool[0]);
      }
-     for(let k=Math.ceil(miss/2);k<=Math.min(budget,best?.swaps.length??budget);k++){
-      const found=solve(start,[],k);if(found&&(!best||found.swaps.length<best.swaps.length||found.swaps.length===best.swaps.length&&moveCost(found.swaps)<moveCost(best.swaps))){
-       best={...found,x,p,rep,start,h:h.slice(),weight:w};break;
+     const after=start.slice(),ident=start.map((_,i)=>i),swaps=[];
+     for(let j=0;j<n;j++){
+      const a=p[j],b=ident.indexOf(selected[j]);
+      if(a!==b){[after[a],after[b]]=[after[b],after[a]];[ident[a],ident[b]]=[ident[b],ident[a]];swaps.push([a,b]);}
+     }
+     if(!p.every((i,j)=>match(after[i],slots[j],x,possible)))return;
+     const needs=selected.map((i,j)=>({i,b:start[i].b,attrs:unknown(start[i],slots[j],x)})).filter(t=>t.attrs.length);
+     const cost=swaps.reduce((sum,[a,b])=>sum+distance(a,b)+10*Number(lookup[start[a].b].rarity==='Event')+10*Number(lookup[start[b].b].rarity==='Event'),0);
+     if(best&&(swaps.length>best.swaps.length||swaps.length===best.swaps.length&&needs.length>best.needs.length))return;
+     // Keep a compatible current set when it can coexist at the same swap cost. Never hide an alternative
+     // merely because it conflicts; show the matching original combos that would not coexist in this plan.
+     let lost=[];
+     if(!needs.length&&active0.length){
+      const g=geometricCombos(after),fixed=[{x,p}],all=disjointCombos(after,active0,[],fixed,g);
+      if(!all){const remain=disjointCombos(after,[],active0,fixed,g)||[];const ids=new Set(remain.map(v=>v.x.id));lost=active0.filter(c=>!ids.has(c.id));}
+     }
+     const quality=[swaps.length,needs.length,lost.length,cost];
+     if(!best||quality.some((v,i)=>v<best.quality[i]&&quality.slice(0,i).every((a,j)=>a===best.quality[j]))){
+      best={after,swaps,x,p,rep,start,h:h.slice(),weight:swapWeight(x,goal),needs,lost,quality,active:activeIds.has(x.id)&&swaps.length===0};
+     }
+    }
+    function visit(k){
+     if(k===n){finish();return;}
+     const j=order[k],a=insideSources[j].filter(i=>!used.has(i)).sort((i,l)=>Number(l===p[j])-Number(i===p[j])||i-l);
+     for(const i of a){assignment[j]=i;used.add(i);visit(k+1);used.delete(i);}
+     assignment[j]=-1;if(outsideSources[j].length)visit(k+1);
+    }
+    // A zero-swap placement is already optimal; skip expensive permutations of interchangeable bees.
+    if(!miss){for(let j=0;j<n;j++)assignment[j]=p[j];finish();}
+    else visit(0);
+    if(best&&best.swaps.length===0&&best.needs.length===0&&best.lost.length===0)break;
+   }
+   return best;
+  }
+  for(const x of C){
+   let best=search(x,h,false);
+   if(!best)best=search(x,h,true);
+   if(!best&&allowReplace&&!x.mutation){
+    // Retain the existing explicit-sacrifice / expendable-duplicate safeguard; never propose
+    // changing a Mythic or Event or silently sacrificing a gifted or equipped bee.
+    const short=Object.entries(x.slots.reduce((a,t)=>(a[t.bee]=(a[t.bee]||0)+1,a),{})).flatMap(([b,n])=>Array(Math.max(0,n-(rosterCount[b]||0))).fill(b));
+    if(short.length===1){
+     const to=short[0],ordinary=x.slots.some(t=>t.bee===to&&!t.gifted)&&!['Mythic','Event'].includes(lookup[to].rarity);
+     if(ordinary){
+      const required=new Set(x.slots.map(t=>t.bee));
+      const ids=sacrifice!=null&&h[sacrifice]&&!['Event','Mythic'].includes(lookup[h[sacrifice].b].rarity)&&h[sacrifice].b!==to?[sacrifice]:
+       h.map((z,i)=>({z,i})).filter(({z})=>z&&!z.g&&!z.starUnknown&&!z.m&&!z.mutationUnknown&&z.q==null&&!z.equipUnknown&&rosterCount[z.b]>({Music:3,Baby:3,Carpenter:2,Hasty:2,Shocked:2,Looker:1,Commander:1,Rage:1}[z.b]||1)&&!['Mythic','Event'].includes(lookup[z.b].rarity)&&!required.has(z.b)).map(v=>v.i);
+      for(const i of ids){const start=h.slice(),rep={i,from:h[i].b,to,explicit:sacrifice===i};start[i]={b:to,g:false,m:'',q:null};const z=search(x,start,false,rep)||search(x,start,true,rep);
+       if(z&&(!best||z.swaps.length<best.swaps.length))best=z;
       }
      }
-     if(best?.swaps.length===0)break;
     }
    }
-   if(best&&fits(best.after,x,best.p)&&preserve(best.after,x,best.p))plans.push(best);
+   if(best)plans.push(best);
   }
-  return {active:active0,geometry:geometry.length,uncertain:uncertain.length,plans:plans.sort((a,b)=>(b.weight-b.swaps.length*5-Number(!!b.rep)*28)-(a.weight-a.swaps.length*5-Number(!!a.rep)*28)).slice(0,5)};
+  const kind=v=>v.rep?3:v.needs.length?2:v.swaps.length?1:0;
+  plans.sort((a,b)=>kind(a)-kind(b)||(b.weight-b.swaps.length*5)-(a.weight-a.swaps.length*5)||a.x.id.localeCompare(b.x.id));
+  const visible=plans.filter(v=>!budget||v.swaps.length<=budget);
+  return {active:active0,geometry:geometry.length,total:plans.length,plans:visible,confirmed:plans.filter(v=>!v.rep&&!v.needs.length).length,conditional:plans.filter(v=>!v.rep&&v.needs.length).length,replacements:plans.filter(v=>v.rep).length};
  }
  function cellName(i){return '#'+(i+1)+' · '+(Math.floor(i/5)+1)+' ряд снизу, '+(i%5+1)+' колонка';}
  const picCache=new Map();
@@ -5232,7 +5273,9 @@ board();panel();gallery()
   if(plan.rep){addText(container,'p','Условно: сначала заменить '+plan.rep.from+' на '+plan.rep.to+' в '+cellName(plan.rep.i)+'. Проверь потерю Beequip, Gifted и полезных бонусов. Не гарантируется результат Royal Jelly.');}
   const steps=document.createElement('ol');container.append(steps);const prev=plan.start.slice();
   for(const [a,b] of plan.swaps){addText(steps,'li','Поменяй '+prev[a].b+' ('+cellName(a)+') ↔ '+prev[b].b+' ('+cellName(b)+').');[prev[a],prev[b]]=[prev[b],prev[a]];}
-  if(!plan.swaps.length)addText(container,'p','После условной замены дополнительные свапы не нужны.');
+  if(!plan.swaps.length)addText(container,'p',plan.rep?'После условной замены дополнительные свапы не нужны.':'Свапы не нужны: пчёлы уже стоят в подходящих сотах.');
+  if(plan.needs?.length){addText(container,'p','Проверь перед использованием: '+plan.needs.map(v=>v.b+' ('+cellName(v.i)+') — '+v.attrs.join(', ')).join('; ')+'. Без этих свойств комбо не активируется. Совместимость с активными комбо нужно проверить после подтверждения.');}
+  if(plan.lost?.length)addText(container,'p','В этой схеме не сохраняется совместимость: '+plan.lost.map(v=>v.name).join(', ')+'.');
   const buttons=document.createElement('div');buttons.className='ahActions sxSteps';container.append(buttons);
   const canvas=document.createElement('canvas');canvas.className='sxDiagram';canvas.setAttribute('aria-label','Скриншот с отмеченными сотами и итоговая схема');container.append(canvas);
   const download=document.createElement('button');download.type='button';download.textContent='Скачать схему PNG';container.append(download);
@@ -5252,12 +5295,18 @@ board();panel();gallery()
   setTimeout(()=>{
    if(epoch!==drawEpoch)return;
    const sacrifice=el('Sacrifice').value===''?null:Number(el('Sacrifice').value);const result=swapSolutions(h,goal,budget,el('SwapReplace').checked,sacrifice);out.replaceChildren();
-   addText(out,'h3','Рекомендации · '+swapGoals[goal]);
-   addText(out,'p','Исходный совместимый набор: '+result.active.length+' из '+result.geometry+' совпавших схем'+(result.uncertain?' · ещё '+result.uncertain+' возможных без проверки Gifted/мутаций':'')+'. Новое комбо в каждой карточке помещается без общих сот с выбранным исходным набором. '+comboRule()+' Каждая карточка — отдельный вариант от текущего улья. Фото слева всегда исходное; выполняй шаги по порядку.');
-   if(!result.plans.length){addText(out,'p','Не нашёл новых подходящих комбо в пределах выбранного числа свапов. Проверь Gifted, выбери другую цель или увеличь бюджет. Не нужно ломать хороший улей ради слабой связки.');return;}
+   addText(out,'h3','Все доступные комбо · '+result.total);
+   addText(out,'p',result.confirmed+' подтверждённых без замены · '+result.conditional+' после подтверждения Gifted/мутаций'+(result.replacements?' · '+result.replacements+' с условной заменой':'')+'. Проверены все '+C.length+' схем. Исходный совместимый набор: '+result.active.length+' из '+result.geometry+' совпавших схем. '+comboRule()+' Карточки — отдельные альтернативы, не одновременный набор.');
+   if(result.total!==result.plans.length)addText(out,'p','По фильтру показано '+result.plans.length+' из '+result.total+'. Выбери «Все варианты», чтобы не ограничивать поиск.');
+   if(!result.plans.length){addText(out,'p',result.total?'В пределах фильтра нет вариантов.':'Из подтверждённого состава не получается собрать комбо. Проверь названия, Gifted и мутации.');return;}
    const list=document.createElement('div');list.className='sxPlanList';out.append(list);const detail=document.createElement('div');detail.className='sxDetail';out.append(detail);
-   result.plans.forEach((v,i)=>{const b=document.createElement('button');b.type='button';b.className='sxPlan';b.append(document.createElement('span'));b.firstChild.textContent=v.x.name+' · '+v.x.id;addText(b,'small',v.swaps.length+' свап(а)'+(v.rep?' + 1 замена':' · состав без изменений'));addText(b,'small',v.x.effect.replace(/\n/g,' · '));b.onclick=()=>{list.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));showSwapPlan(v,detail);};list.append(b);if(i===0)b.click();});
-   addText(out,'small','Проверено по геометрии каталога. Доступность комбо в твоей версии игры проверь в Hive Combos. Не учитываем неподтверждённые мутации и не меняем сохранённый улей.');
+   result.plans.forEach((v,i)=>{
+    const b=document.createElement('button');b.type='button';b.className='sxPlan';b.dataset.sxCombo=v.x.id;b.append(document.createElement('span'));b.firstChild.textContent=v.x.name+' · '+v.x.id;
+    addText(b,'small',v.swaps.length? v.swaps.length+' свап(а)'+(v.rep?' + 1 замена':' · состав без изменений'):v.rep?'1 замена · 0 свапов':v.active?'Уже совпадает · 0 свапов':'0 свапов · совпадает форма');
+    if(v.needs.length)addText(b,'small','⚠ Нужно проверить: '+[...new Set(v.needs.flatMap(z=>z.attrs))].join(', '));
+    if(v.lost.length)addText(b,'small','⚠ Не совмещается с: '+v.lost.map(z=>z.name).join(', '));
+    addText(b,'small',v.x.effect.replace(/\n/g,' · '));b.onclick=()=>{list.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));showSwapPlan(v,detail);};list.append(b);if(i===0)b.click();});
+   addText(out,'small','Все карточки показывают отдельные схемы из текущего улья. Если пчёлы пересекаются, активировать эти схемы одновременно нельзя. Не меняем сохранённый улей.');
    out.scrollIntoView({block:'start'});
   },30);
  }
